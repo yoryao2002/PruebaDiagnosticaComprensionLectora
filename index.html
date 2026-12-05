@@ -9,7 +9,7 @@ button{background:#1F3864;color:#fff;border:0;padding:13px 18px;border-radius:10
 .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.muted{color:#64748b}
 .lock{position:fixed;right:14px;top:14px;z-index:100;background:#fff;border-radius:50%;width:46px;height:46px;font-size:22px;cursor:pointer;border:1px solid #ccc}
 .badge{display:inline-block;background:#dbeafe;color:#1F3864;padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
-.lectura{background:#fffbe6;border:1px solid #facc15;border-radius:14px;padding:18px;line-height:1.85;font-size:18px;white-space:pre-wrap}
+.lectura img{max-width:100%;border-radius:12px;display:block;margin:14px auto;box-shadow:0 4px 14px rgba(0,0,0,.15)}.lectura .pie-foto{text-align:center;color:#64748b;font-size:14px;font-style:italic;margin:-8px 0 14px}.lectura{background:#fffbe6;border:1px solid #facc15;border-radius:14px;padding:18px;line-height:1.85;font-size:18px;white-space:pre-wrap}
 .opt{border:2px solid #e2e8f0;border-radius:12px;padding:13px;margin:8px 0;cursor:pointer;display:block}.opt.sel{border-color:#1F3864;background:#eff6ff}
 .progress{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}.progress div{height:100%;background:#1F3864;width:0%}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tab{padding:10px 14px;border-radius:99px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;color:#1F3864}.tab.active{background:#1F3864;color:#fff}
@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 </div>
 <div id="docFull"><div class="docTop"><div style="max-width:900px;margin:0 auto;display:flex;justify-content:space-between;gap:10px"><div><h2 style="margin:0">🔒 Zona Docente — Pantalla independiente</h2><p style="margin:4px 0 0;opacity:.9">Profesor Jorge Díaz • Los estudiantes NO ven esto.</p></div><button class="sec" id="btnSalirDoc" type="button">✖ Salir</button></div></div>
 <div style="max-width:900px;margin:0 auto;padding:18px 14px 60px">
-<div id="loginDoc" class="card"><h2>Entra con tu clave</h2><p class="muted">Tu clave es <b>7863</b>. Escríbela cada vez, no se guarda.</p><label>Clave docente</label><input id="clave" type="password" inputmode="numeric" placeholder="7863"><button id="btnLogin" style="margin-top:10px;width:100%" type="button">Entrar →</button><p id="loginError" style="color:#dc2626"></p></div>
+<div id="loginDoc" class="card"><h2>Entra con tu clave</h2><p class="muted">Escribe tu clave. Solo tú la conoces, no se guarda.</p><label>Clave docente</label><input id="clave" type="password" inputmode="numeric" placeholder="••••"><button id="btnLogin" style="margin-top:10px;width:100%" type="button">Entrar →</button><p id="loginError" style="color:#dc2626"></p></div>
 <div id="panelDoc" class="hidden"><div class="card"><div><button id="btnActualizar" type="button">🔄 Actualizar datos</button> <button class="sec" id="btnSalirDoc2" type="button">✖ Salir</button></div>
 <div class="tabs"><button class="tab active" data-tab="tabSecciones" type="button">📚 Secciones</button><button class="tab" data-tab="tabLectura" type="button">📖 Lectura completa</button><button class="tab" data-tab="tabEstudiantes" type="button">👥 Estudiantes</button><button class="tab" data-tab="tabResultados" type="button">📊 Resultados</button><button class="tab" data-tab="tabEscritas" type="button">✍️ Escritas por revisar</button><button class="tab" data-tab="tabRespuestas" type="button">📝 Todas las respuestas</button></div>
 <div id="tabSecciones"><div class="legend">👉 <b>¿Qué significa cada número?</b> Cuántas preguntas le salen a cada estudiante. Ejemplo: 8+3+2+4+3 = <b>20 preguntas</b>.</div><div id="listaSecciones"></div>
@@ -48,7 +48,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div class="row"><div><label>✅ Selección Única</label><input id="cSU" type="number" value="8"><small>1 respuesta correcta</small></div><div><label>☑️ Selección Múltiple</label><input id="cSM" type="number" value="3"><small>2 o 3 correctas</small></div><div><label>🔗 Pareados</label><input id="cPA" type="number" value="2"><small>Relacionar concepto</small></div><div><label>✍️ Escrita</label><input id="cES" type="number" value="4"><small>Tú la revisas</small></div><div><label>😊 Likert</label><input id="cLI" type="number" value="3"><small>Opinión 1 al 4, sin nota</small></div></div>
 <div class="row"><div><label>Tiempo por pregunta (seg)</label><input id="cTiempo" type="number" value="60"><small>Si se acaba, avanza sola. Escritas/Likert sin tiempo.</small></div><div><label>Tiempo para reflexionar (seg)</label><input id="cEspera" type="number" value="10"><small>Continuar bloqueado ese tiempo.</small></div></div>
 <label><input type="checkbox" id="nuevaVisible" checked style="width:auto"> Visible para estudiantes</label><button id="btnGuardarSeccion" type="button">Guardar sección</button><p id="msgSeccion"></p></div>
-<div id="tabLectura" class="hidden"><h3>📖 Lectura completa — Capítulo I</h3><p class="muted">Pega <b>TODO el capítulo, sin resumir</b>. Se guarda en Config &gt; LECTURA_TEXTO.</p><label>Pega aquí el Capítulo I completo</label><textarea id="textoLecturaDocente" style="min-height:260px" placeholder="Pega aquí TODO el Capítulo I..."></textarea><button id="btnGuardarLectura" type="button">💾 Guardar lectura completa</button><p id="msgLectura"></p></div>
+<div id="tabLectura" class="hidden"><h3>📖 Lectura completa — Capítulo I</h3><p class="muted">Pega <b>TODO el capítulo, sin resumir</b>. Se guarda en Config &gt; LECTURA_TEXTO.</p><div class="legend">🎨 <b>¿Quieres un dibujo entre párrafos?</b><br>1. Sube el dibujo a tu Drive &gt; clic derecho &gt; Compartir &gt; Cualquiera con el enlace puede ver.<br>2. Copia el enlace.<br>3. En el texto, en una línea sola, escribe:<br><b>[IMAGEN: pega aquí el enlace]</b><br>Ejemplo:<br><code>[IMAGEN: https://drive.google.com/file/d/ABC123/view?usp=sharing]</code><br>La app lo muestra como imagen entre los párrafos. Puedes poner tantos dibujos como quieras.</div><label>Pega aquí el Capítulo I completo</label><textarea id="textoLecturaDocente" style="min-height:260px" placeholder="Pega aquí TODO el Capítulo I..."></textarea><button id="btnGuardarLectura" type="button">💾 Guardar lectura completa</button><p id="msgLectura"></p></div>
 <div id="tabEstudiantes" class="hidden"><h3>👥 Estudiantes</h3><div class="row"><input id="nuevoEstNombre" placeholder="Nombre completo"><select id="nuevoEstSeccion"></select><button id="btnAgregarEst" type="button">Agregar estudiante</button></div><div id="listaEstudiantes"></div></div>
 <div id="tabResultados" class="hidden"><h3>📊 Resultados</h3><div id="listaResultados"></div></div>
 <div id="tabEscritas" class="hidden"><h3>✍️ Escritas por revisar</h3><div id="listaEscritas"></div></div>
@@ -89,7 +89,7 @@ async function comenzar(){
     var d = await api({action:"iniciarPrueba", nombre:nombreEst, seccionId:seccionId});
     if(!d.ok){ alert(d.msg||"No se pudo iniciar"); return; }
     examen=d.examen; intento=d.intento; lecturaTexto=d.lectura; tiempoPreg=d.tiempoPreg||60; tiempoEspera=d.tiempoEspera||10; inicioPrueba=new Date();
-    show("pLectura"); document.getElementById("textoLectura").textContent = (lecturaTexto && String(lecturaTexto).trim().length>20) ? lecturaTexto : "EL DOCENTE AÚN NO HA PEGADO EL CAPÍTULO COMPLETO.\n\nDocente: entra al candado > pestaña Lectura y pega TODO el Capítulo I sin resumir y pulsa Guardar.";
+    show("pLectura"); renderLectura((lecturaTexto && String(lecturaTexto).trim().length>20) ? lecturaTexto : "EL DOCENTE AÚN NO HA PEGADO EL CAPÍTULO COMPLETO.\n\nDocente: entra al candado > pestaña Lectura y pega TODO el Capítulo I sin resumir y pulsa Guardar.");
     segLectura=0; cronLect=setInterval(function(){ segLectura++; document.getElementById("cronLectura").textContent=segLectura; if(segLectura>=60) document.getElementById("btnALectura").disabled=false; },1000);
   }catch(e){ alert("Error al comenzar: "+e.message); }
 }
@@ -99,6 +99,32 @@ document.getElementById("btnVoz").addEventListener("click",function(){ try{ spee
 document.getElementById("btnStopVoz").addEventListener("click",function(){ try{ speechSynthesis.cancel(); }catch(e){} });
 document.getElementById("btnALectura").addEventListener("click",function(){ clearInterval(cronLect); try{ speechSynthesis.cancel(); }catch(e){} show("pPreg"); idx=0; mostrarPregunta(); });
 var esperaInt=null;
+
+function renderLectura(texto){
+  var cont = document.getElementById("textoLectura");
+  var lineas = String(texto||"").split(/\n/);
+  var htmlOut = "";
+  lineas.forEach(function(linea){
+    var lc = linea.trim().match(/^\[CENTRADO\s*:\s*(.+?)\]$/i);
+    if(lc){ var esTexto = /[A-Za-zÀ-ÿ]/.test(lc[1]); htmlOut += "<p style='text-align:center;font-size:"+(esTexto?"22px":"48px")+";font-weight:"+(esTexto?"700":"400")+";line-height:1.3;margin:8px 0'>"+lc[1].trim()+"</p>"; return; }
+    var le = linea.trim().match(/^\[EMOJI\s*:\s*(.+?)\]$/i);
+    if(le){ htmlOut += "<p style='text-align:center;font-size:52px;line-height:1.2;margin:16px 0'>"+le[1].trim()+"</p>"; return; }
+    var l = linea.trim();
+    var m = l.match(/^\[IMAGEN\s*:\s*(.+?)\]$/i) || l.match(/^\[DIBUJO\s*:\s*(.+?)\]$/i);
+    if(m){
+      var url = m[1].trim();
+      // Convertir enlace de Drive /drive/file/d/ID/view a enlace directo
+      var dm = url.match(/\/d\/([^\/\?]+)/);
+      if(dm) url = "https://drive.google.com/uc?export=view&id=" + dm[1];
+      if(url.indexOf("drive.google.com")>=0 && url.indexOf("uc?")<0 && url.indexOf("open?id=")>=0){ var idm=url.match(/id=([^&]+)/); if(idm) url="https://drive.google.com/uc?export=view&id="+idm[1]; }
+      if(url.indexOf("http")<0){ htmlOut += '<div style="border:2px dashed #f59e0b;background:#fffbeb;border-radius:12px;padding:18px;text-align:center;margin:14px 0">🖼️ <b>Aquí va el dibujo</b><br><span style="color:#64748b;font-size:14px">Docente: reemplaza esta línea por el enlace de Drive del dibujo.</span></div>'; } else { htmlOut += '<img src="'+url+'" alt="Dibujo de la lectura" onerror="this.style.display=\'none\'"><div class="pie-foto">Dibujo de la lectura</div>'; }
+    } else if(l){
+      var esc = linea.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      htmlOut += "<p style='margin:0 0 14px'>" + esc + "</p>";
+    } else { htmlOut += "<br>"; }
+  });
+  cont.innerHTML = htmlOut;
+}
 function mostrarPregunta(){
   var q=examen[idx]; if(!q){ finalizar(); return; }
   document.getElementById("contador").textContent="Pregunta "+(idx+1)+" de "+examen.length;
@@ -138,7 +164,7 @@ document.getElementById("btnPDF").addEventListener("click",function(){ var d=win
 document.querySelectorAll(".tab").forEach(function(b){ b.addEventListener("click",function(){ document.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); }); b.classList.add("active"); ["tabSecciones","tabLectura","tabEstudiantes","tabResultados","tabEscritas","tabRespuestas"].forEach(function(id){ document.getElementById(id).classList.add("hidden"); }); document.getElementById(b.dataset.tab).classList.remove("hidden"); }); });
 document.getElementById("btnLogin").addEventListener("click", async function(){
   claveDoc=document.getElementById("clave").value; if(!claveDoc){ document.getElementById("loginError").textContent="Escribe la clave."; return; }
-  try{ var d=await api({action:"loginDocente",clave:claveDoc}); if(!d.ok){ document.getElementById("loginError").textContent="❌ Clave incorrecta. Tu clave es 7863."; return; } document.getElementById("loginDoc").classList.add("hidden"); document.getElementById("panelDoc").classList.remove("hidden"); cargarDocente(); }catch(e){ document.getElementById("loginError").textContent="Error de conexión: "+e.message; }
+  try{ var d=await api({action:"loginDocente",clave:claveDoc}); if(!d.ok){ document.getElementById("loginError").textContent="❌ Clave incorrecta. Tu clave es privada."; return; } document.getElementById("loginDoc").classList.add("hidden"); document.getElementById("panelDoc").classList.remove("hidden"); cargarDocente(); }catch(e){ document.getElementById("loginError").textContent="Error de conexión: "+e.message; }
 });
 document.getElementById("btnActualizar").addEventListener("click", cargarDocente);
 async function cargarDocente(){
