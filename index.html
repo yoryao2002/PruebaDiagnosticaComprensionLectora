@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba Diagnóstica Comprensión Lectora y Expresión Escrita - Profesor Jorge Díaz</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#f1f5f9;color:#0f172a;-webkit-user-select:none;user-select:none}
+header{background:#1F3864;color:#fff;padding:18px 16px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:22px;line-height:1.2}header p{margin:6px 0 0;opacity:.9}header .fecha{font-weight:700}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.08);margin-bottom:16px}
+h2{margin:0 0 12px;color:#1F3864}label{font-weight:700;display:block;margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:16px;font-family:inherit}
+textarea{min-height:110px}button{background:#1F3864;color:#fff;border:0;padding:13px 18px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}button.sec{background:#e2e8f0;color:#111}button.danger{background:#dc2626}button.ok{background:#15803d}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.lectura{background:#fffbe6;border:1px solid #facc15;border-radius:14px;padding:18px;line-height:1.85;font-size:18px;white-space:pre-wrap}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.opt{border:2px solid #e2e8f0;border-radius:12px;padding:13px;margin:8px 0;cursor:pointer;background:#fff}
+.opt.sel{border-color:#1F3864;background:#eff6ff}.opt input{width:auto;margin-right:8px}
+.progress{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden}.progress div{height:100%;background:#1F3864;width:0%}
+.badge{display:inline-block;background:#dbeafe;color:#1F3864;padding:4px 10px;border-radius:99px;font-weight:700;font-size:13px}
+.timer{font-size:28px;font-weight:900;text-align:center;color:#dc2626}.espera{text-align:center;color:#64748b}
+.lock{position:fixed;right:14px;top:14px;z-index:20;background:#fff;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #e2e8f0;padding:8px;text-align:left;vertical-align:top}th{background:#1F3864;color:#fff}
+.nota-grande{font-size:72px;font-weight:900;text-align:center;color:#1F3864;line-height:1}.muted{color:#64748b}.hidden{display:none!important}
+@media print{header,.lock,.no-print{display:none!important}.wrap{max-width:100%}}
+</style></head>
+<body oncopy="return false" oncut="return false" onpaste="return false" oncontextmenu="return false">
+<button class="lock" onclick="abrirDocente()" title="Zona docente">🔒</button>
+<header><h1>Prueba Diagnóstica Comprensión Lectora<br>y Expresión Escrita</h1><p>Profesor Jorge Díaz &nbsp;•&nbsp; <span class="fecha" id="fechaHoy"></span></p></header>
+<div class="wrap">
+<!-- INICIO -->
+<div id="pantallaInicio" class="card">
+<h2>Bienvenido / Bienvenida</h2>
+<p class="muted">Escribe tu nombre <b>exactamente como está en la lista</b> de tu sección. No copies ni pegues, escribe con tu teclado.</p>
+<label>Nombre completo</label><input id="nombre" autocomplete="off" placeholder="Ej: Ana Sofía Mejía">
+<label>Sección</label><select id="seccionSel"><option value="">Cargando secciones...</option></select>
+<div id="infoSeccion" class="muted" style="margin-top:8px"></div>
+<button style="margin-top:14px;width:100%" onclick="comenzar()">Comenzar prueba →</button>
+<p class="muted" style="font-size:13px">Al comenzar verás primero la lectura completa. Léela con calma. Después vendrán las preguntas, una a la vez.</p>
+</div>
+
+<!-- LECTURA -->
+<div id="pantallaLectura" class="card hidden">
+<h2>📖 Lectura — Capítulo I</h2>
+<div class="controls no-print"><button class="sec" onclick="cambiarLetra(-2)">A− Letra más pequeña</button><button class="sec" onclick="cambiarLetra(2)">A+ Letra más grande</button><button class="sec" onclick="leerEnVozAlta()">🔊 Leer en voz alta</button><button class="sec" onclick="detenerVoz()">⏹ Detener voz</button></div>
+<div id="textoLectura" class="lectura"></div>
+<p class="muted">Debes leer mínimo <b id="minLectura">60</b> segundos antes de continuar. Tiempo de lectura: <b id="cronLectura">0</b> s</p>
+<button id="btnALasPreguntas" disabled onclick="irAPreguntas()" style="width:100%">Ya leí — Ir a las preguntas →</button>
+</div>
+
+<!-- PREGUNTAS -->
+<div id="pantallaPreguntas" class="card hidden">
+<div class="row"><span class="badge" id="contador"></span><span class="badge" id="tipoBadge"></span><span class="badge" id="nivelBadge"></span></div>
+<div class="progress" style="margin:12px 0"><div id="barra"></div></div>
+<div class="timer" id="timerPreg"></div>
+<div id="esperaMsg" class="espera"></div>
+<h2 id="enunciado" style="line-height:1.4"></h2>
+<div id="opciones"></div>
+<div id="zonaEscrita" class="hidden"><textarea id="respEscrita" placeholder="Escribe tu respuesta con oraciones completas y evidencia del texto..."></textarea></div>
+<div id="zonaLikert" class="hidden"><p class="muted">1 = Totalmente en desacuerdo &nbsp;|&nbsp; 2 = En desacuerdo &nbsp;|&nbsp; 3 = De acuerdo &nbsp;|&nbsp; 4 = Totalmente de acuerdo</p><div id="likertOpts"></div></div>
+<button id="btnContinuar" onclick="siguiente()" style="width:100%;margin-top:12px">Continuar →</button>
+</div>
+
+<!-- RESULTADO -->
+<div id="pantallaResultado" class="card hidden">
+<h2 style="text-align:center">Resultado</h2>
+<div class="nota-grande" id="notaFinal">—</div><p style="text-align:center">Nota obtenida de 100</p>
+<p style="text-align:center"><b id="resNombre"></b> • <span id="resActividad"></span> • <span id="resFecha"></span></p>
+<div id="consejos"></div>
+<button onclick="descargarPDF()" style="width:100%">⬇ Descargar PDF de evidencia</button>
+<button class="sec" onclick="location.reload()" style="width:100%;margin-top:8px">Volver al inicio</button>
+</div>
+
+<!-- DOCENTE -->
+<div id="pantallaDocente" class="card hidden">
+<h2>🔒 Zona Docente</h2>
+<div id="loginDoc"><label>Clave docente (la escribes cada vez, no se guarda)</label><input id="clave" type="password"><button onclick="login()" style="margin-top:10px;width:100%">Entrar</button></div>
+<div id="panelDoc" class="hidden">
+<div class="controls"><button onclick="cargarDocente()">🔄 Actualizar datos</button><button class="sec" onclick="cerrarDocente()">Cerrar zona docente</button></div>
+<h3>⚙️ Control por sección — cuántas preguntas salen</h3>
+<p class="muted">Aquí decides cuántas preguntas de cada tipo le saldrán a cada sección. También puedes poner la actividad visible o invisible.</p>
+<div id="listaSecciones"></div>
+<h3>➕ Crear / Editar sección</h3>
+<input id="nuevaSeccionNombre" placeholder="Nombre de la sección, ej: Lectoescritura I - B3">
+<input id="nuevaSeccionCurso" placeholder="Curso, ej: Lectoescritura I" value="Lectoescritura I">
+<div class="row"><input id="cSU" type="number" value="8" placeholder="Cant. Selección Única"><input id="cSM" type="number" value="3" placeholder="Cant. Selección Múltiple"><input id="cPA" type="number" value="2" placeholder="Cant. Pareados"><input id="cES" type="number" value="4" placeholder="Cant. Escritas"><input id="cLI" type="number" value="3" placeholder="Cant. Likert"></div>
+<div class="row"><input id="cTiempo" type="number" value="60" placeholder="Tiempo por pregunta (seg)"><input id="cEspera" type="number" value="10" placeholder="Tiempo de reflexión antes de Continuar (seg)"></div>
+<label><input type="checkbox" id="nuevaVisible" checked style="width:auto"> Visible para estudiantes</label>
+<button onclick="guardarSeccion()">Guardar sección</button>
+<h3>👥 Estudiantes</h3><div class="row"><input id="nuevoEstNombre" placeholder="Nombre completo del estudiante"><select id="nuevoEstSeccion"></select><button onclick="guardarEstudiante()">Agregar estudiante</button></div><div id="listaEstudiantes"></div>
+<h3>📊 Resultados — todo lo que hizo cada estudiante</h3><div id="listaResultados"></div>
+<h3>✍️ Respuestas escritas por revisar</h3><div id="listaEscritas"></div>
+<h3>📝 Todas las respuestas (detalle)</h3><div id="listaRespuestas" style="max-height:420px;overflow:auto"></div>
+</div></div>
+</div>
+<script>
+const SCRIPT_URL = "PEGAR_AQUI_URL_WEBAPP"; // <-- Pega aquí la URL de Apps Script /exec
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/18la16NqRw8TKC3ScOi6hRatGAfb0Rgqm1fmF4rdGT2M/edit";
+document.getElementById("fechaHoy").textContent = new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+let secciones=[], examen=[], idx=0, intento="", inicioPrueba=null, respuestas=[], nombreEst="", seccionId="", tiempoPreg=60, tiempoEspera=10, lecturaTexto="", tamLetra=18, timerInt=null, segPreg=0, segLectura=0, cronLect=null, claveDoc="", editSeccionId="";
+async function api(payload){ const r=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(payload)}); return r.json(); }
+async function cargarPublico(){ try{ const d=await api({action:"getPublic"}); secciones=d.secciones||[]; const sel=document.getElementById("seccionSel"); sel.innerHTML='<option value="">Selecciona tu sección</option>'+secciones.map(s=>`<option value="${s.ID_Seccion}">${s.Nombre_Seccion} ${String(s.Visible_Estudiantes).toUpperCase()!=="SI"?"(No visible)":""}</option>`).join(""); sel.onchange=()=>{ const s=secciones.find(x=>String(x.ID_Seccion)===sel.value); document.getElementById("infoSeccion").innerHTML=s?`Actividad: <b>Prueba Diagnóstica Comprensión Lectora y Expresión Escrita</b> • Preguntas: ${(parseInt(s.Cant_SU||8)+parseInt(s.Cant_SM||3)+parseInt(s.Cant_Pareados||2)+parseInt(s.Cant_Escritas||4)+parseInt(s.Cant_Likert||3))} • Visible: <b>${s.Visible_Estudiantes}</b>`:""; }; }catch(e){ document.getElementById("seccionSel").innerHTML='<option>Error: revisa SCRIPT_URL en index.html</option>'; } }
+cargarPublico();
+function bloquearCopiar(e){ e.preventDefault(); return false; }
+document.addEventListener("copy",bloquearCopiar); document.addEventListener("paste",e=>{ if(e.target.id!=="clave") e.preventDefault(); });
+async function comenzar(){ nombreEst=document.getElementById("nombre").value.trim(); seccionId=document.getElementById("seccionSel").value; if(!nombreEst){alert("Escribe tu nombre completo.");return;} if(!seccionId){alert("Selecciona tu sección.");return;} const d=await api({action:"iniciarPrueba",nombre:nombreEst,seccionId}); if(!d.ok){alert(d.msg||"No se pudo iniciar");return;} examen=d.examen; intento=d.intento; lecturaTexto=d.lectura; tiempoPreg=d.tiempoPreg||60; tiempoEspera=d.tiempoEspera||10; inicioPrueba=new Date(); document.getElementById("pantallaInicio").classList.add("hidden"); document.getElementById("pantallaLectura").classList.remove("hidden"); document.getElementById("textoLectura").textContent=lecturaTexto||"Lectura no disponible. Pide al docente revisar Config > LECTURA_TEXTO."; document.getElementById("minLectura").textContent=60; segLectura=0; cronLect=setInterval(()=>{ segLectura++; document.getElementById("cronLectura").textContent=segLectura; if(segLectura>=60) document.getElementById("btnALasPreguntas").disabled=false; },1000); window.scrollTo(0,0); }
+function cambiarLetra(d){ tamLetra=Math.max(14,Math.min(30,tamLetra+d)); document.getElementById("textoLectura").style.fontSize=tamLetra+"px"; }
+function leerEnVozAlta(){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(lecturaTexto); u.lang="es-ES"; u.rate=0.95; speechSynthesis.speak(u);}catch(e){alert("Tu navegador no soporta lectura en voz alta.");} }
+function detenerVoz(){ try{speechSynthesis.cancel();}catch(e){} }
+function irAPreguntas(){ clearInterval(cronLect); detenerVoz(); document.getElementById("pantallaLectura").classList.add("hidden"); document.getElementById("pantallaPreguntas").classList.remove("hidden"); idx=0; mostrarPregunta(); }
+let esperaRest=0, esperaInt=null;
+function mostrarPregunta(){ const q=examen[idx]; if(!q){ finalizar(); return; } document.getElementById("contador").textContent=`Pregunta ${idx+1} de ${examen.length}`; document.getElementById("tipoBadge").textContent=q.Tipo; document.getElementById("nivelBadge").textContent=q.Nivel||""; document.getElementById("barra").style.width=((idx/examen.length)*100)+"%"; document.getElementById("enunciado").textContent=q.Enunciado; const cont=document.getElementById("opciones"); cont.innerHTML=""; document.getElementById("zonaEscrita").classList.add("hidden"); document.getElementById("zonaLikert").classList.add("hidden"); document.getElementById("respEscrita").value=""; segPreg=0; if(q.Tipo==="ESCRITA"){ document.getElementById("zonaEscrita").classList.remove("hidden"); document.getElementById("timerPreg").textContent="Sin tiempo — escribe con calma"; } else if(q.Tipo==="LIKERT"){ document.getElementById("zonaLikert").classList.remove("hidden"); document.getElementById("likertOpts").innerHTML=[1,2,3,4].map(n=>`<label class="opt"><input type="radio" name="likert" value="${n}"> ${n} — ${["","Totalmente en desacuerdo","En desacuerdo","De acuerdo","Totalmente de acuerdo"][n]}</label>`).join(""); document.getElementById("timerPreg").textContent="Sin tiempo"; } else { q.Opciones.forEach((op,i)=>{ const letra=["A","B","C","D"][i]; const multi=q.Tipo==="SM"; cont.innerHTML+=`<label class="opt"><input type="${multi?"checkbox":"radio"}" name="opt" value="${letra}"> <b>${letra})</b> ${op}</label>`; }); document.getElementById("timerPreg").textContent=""; }
+  // Tiempo de reflexión antes de activar Continuar
+  const btn=document.getElementById("btnContinuar"); btn.disabled=true; esperaRest=tiempoEspera; document.getElementById("esperaMsg").textContent=`Reflexiona... Continuar se activará en ${esperaRest} s`; clearInterval(esperaInt); esperaInt=setInterval(()=>{ esperaRest--; if(esperaRest<=0){ clearInterval(esperaInt); btn.disabled=false; document.getElementById("esperaMsg").textContent="Ya puedes continuar."; } else document.getElementById("esperaMsg").textContent=`Reflexiona... Continuar se activará en ${esperaRest} s`; },1000);
+  // Timer por pregunta solo objetivas
+  clearInterval(timerInt); if(q.Tipo!=="ESCRITA"&&q.Tipo!=="LIKERT"){ timerInt=setInterval(()=>{ segPreg++; const rest=tiempoPreg-segPreg; document.getElementById("timerPreg").textContent=rest>0?`Tiempo: ${rest} s`:"Tiempo agotado — avanzará solo"; if(rest<=0){ clearInterval(timerInt); siguiente(true); } },1000); }
+  window.scrollTo(0,0);
+}
+async function siguiente(auto=false){ const q=examen[idx]; let resp="", esCorrecta=false, puntos=0; if(q.Tipo==="ESCRITA"){ resp=document.getElementById("respEscrita").value.trim(); if(!resp&&!auto){alert("Escribe tu respuesta.");return;} // auto-sugerencia: no es nota final, docente revisa
+    esCorrecta=false; puntos=0; } else if(q.Tipo==="LIKERT"){ const sel=document.querySelector('input[name="likert"]:checked'); if(!sel&&!auto){alert("Marca tu grado de acuerdo.");return;} resp=sel?sel.value:""; esCorrecta=false; puntos=0; } else { const sels=[...document.querySelectorAll('input[name="opt"]:checked')].map(x=>x.value); if(!sels.length&&!auto){alert("Marca una opción.");return;} resp=sels.sort().join(","); const corr=String(q.Respuesta_Correcta).split(",").map(s=>s.trim()).sort().join(","); esCorrecta=(resp===corr); puntos=esCorrecta?1:0; }
+  const registro={preguntaId:q.ID,tipo:q.Tipo,respuesta:resp,esCorrecta,puntos,tiempoSeg:segPreg,enunciado:q.Enunciado,correcta:q.Respuesta_Correcta}; respuestas.push(registro);
+  await api({action:"guardarRespuesta",nombre:nombreEst,seccionId,preguntaId:q.ID,tipo:q.Tipo,respuesta:resp,correcta:q.Respuesta_Correcta,esCorrecta,puntos,tiempoSeg:segPreg,intento,enunciado:q.Enunciado});
+  idx++; mostrarPregunta();
+}
+async function finalizar(){ clearInterval(timerInt); clearInterval(esperaInt); const likertVals=respuestas.filter(r=>r.tipo==="LIKERT").map(r=>parseFloat(r.respuesta)).filter(n=>!isNaN(n)); const promLikert=likertVals.length?(likertVals.reduce((a,b)=>a+b,0)/likertVals.length).toFixed(2):""; const tiempoTotalMin=Math.round((new Date()-inicioPrueba)/60000); const d=await api({action:"finalizar",intento,nombre:nombreEst,respuestas,promedioLikert:promLikert,tiempoTotalMin}); const nota=d.nota||0; document.getElementById("pantallaPreguntas").classList.add("hidden"); const res=document.getElementById("pantallaResultado"); res.classList.remove("hidden"); document.getElementById("notaFinal").textContent=nota; document.getElementById("resNombre").textContent=nombreEst; document.getElementById("resActividad").textContent="Prueba Diagnóstica Comprensión Lectora y Expresión Escrita"; document.getElementById("resFecha").textContent=new Date().toLocaleDateString("es-HN"); // Consejos
+  const porNivel={}; respuestas.forEach(r=>{ const q=examen.find(x=>String(x.ID)===String(r.preguntaId)); const niv=q?q.Nivel:""; if(!porNivel[niv]) porNivel[niv]={t:0,c:0}; if(r.tipo!=="LIKERT"){porNivel[niv].t++; if(r.esCorrecta) porNivel[niv].c++;} }); let consejos="<h3>¿Cómo andas en comprensión?</h3><ul>"; for(let n in porNivel){ const p=porNivel[n]; const pct=p.t?Math.round(p.c/p.t*100):0; consejos+=`<li><b>${n||"General"}:</b> ${p.c} de ${p.t} correctas (${pct}%) — ${pct>=70?"✅ Fortaleza: sigue así.":pct>=40?"⚠️ En proceso: relee buscando evidencia en el texto.":"🔴 A reforzar: vuelve a la lectura y subraya ideas clave."}</li>`; } consejos+=`</ul><p><b>Consejo general:</b> ${nota>=65?"¡Muy bien! Tu reto ahora es explicar con evidencia y cuidar tu escritura.":"No te desanimes. La comprensión se entrena: lee de nuevo el capítulo, pregunta qué quiso decir el autor y explica con tus palabras."} Tus respuestas escritas serán revisadas por el docente y pueden ajustar tu nota.</p>`; document.getElementById("consejos").innerHTML=consejos; window._pdf={nota,nombre:nombreEst,fecha:new Date().toLocaleDateString("es-HN"),consejos, respuestas}; window.scrollTo(0,0); }
+function descargarPDF(){ const d=window._pdf; if(!d) return; const w=window.open("","_blank"); w.document.write(`<html><head><title>Evidencia</title><style>body{font-family:Arial;padding:30px}h1{color:#1F3864}.nota{font-size:80px;font-weight:900;color:#1F3864;text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px}</style></head><body><h1>Prueba Diagnóstica Comprensión Lectora y Expresión Escrita</h1><p>Profesor Jorge Díaz • UPNFM • Lectoescritura I</p><p><b>Estudiante:</b> ${d.nombre}<br><b>Actividad:</b> Prueba Diagnóstica Comprensión Lectora y Expresión Escrita<br><b>Fecha:</b> ${d.fecha}</p><div class="nota">${d.nota} / 100</div><p style="text-align:center"><b>${d.nota>=65?"APROBADO":"REPROBADO — puede reforzar y volver a intentar si el docente lo habilita"}</b></p>${d.consejos}<h3>Detalle de respuestas</h3><table><tr><th>#</th><th>Pregunta</th><th>Tu respuesta</th><th>Correcta</th></tr>${d.respuestas.map((r,i)=>`<tr><td>${i+1}</td><td>${r.enunciado}</td><td>${r.respuesta}</td><td>${r.tipo==="LIKERT"||r.tipo==="ESCRITA"?"Revisión docente":r.correcta}</td></tr>`).join("")}</table><p style="font-size:12px;color:#666">Evidencia generada desde la aplicación del docente. Las preguntas escritas quedan pendientes de revisión docente.</p><script>window.print()<\/script></body></html>`); }
+// DOCENTE
+function abrirDocente(){ document.getElementById("pantallaDocente").classList.remove("hidden"); window.scrollTo(0,document.getElementById("pantallaDocente").offsetTop); }
+function cerrarDocente(){ document.getElementById("pantallaDocente").classList.add("hidden"); }
+async function login(){ claveDoc=document.getElementById("clave").value; const d=await api({action:"loginDocente",clave:claveDoc}); if(!d.ok){alert("Clave incorrecta");return;} document.getElementById("loginDoc").classList.add("hidden"); document.getElementById("panelDoc").classList.remove("hidden"); cargarDocente(); }
+async function cargarDocente(){ const d=await api({action:"docenteDatos",clave:claveDoc}); if(!d.ok){alert("Sesión expirada");return;} window._doc=d; document.getElementById("listaSecciones").innerHTML=(d.secciones||[]).map(s=>`<div class="card" style="padding:12px"><b>${s.Nombre_Seccion}</b> (${s.ID_Seccion}) • Visible: <b>${s.Visible_Estudiantes}</b> • Activa: ${s.Activa}<br>SU:${s.Cant_SU||8} SM:${s.Cant_SM||3} Pareados:${s.Cant_Pareados||2} Escritas:${s.Cant_Escritas||4} Likert:${s.Cant_Likert||3} • Tiempo preg: ${s.Tiempo_Preg_Seg||60}s • Espera: ${s.Tiempo_Espera_Seg||10}s<br><button class="sec" onclick="editarSeccion('${s.ID_Seccion}')">✏️ Editar</button> <button class="sec" onclick="toggleVisible('${s.ID_Seccion}')">👁 Visible / Invisible</button> <button class="danger" onclick="eliminarSeccion('${s.ID_Seccion}')">🗑 Eliminar</button></div>`).join("")||"Sin secciones"; document.getElementById("nuevoEstSeccion").innerHTML=(d.secciones||[]).map(s=>`<option value="${s.ID_Seccion}">${s.Nombre_Seccion}</option>`).join(""); document.getElementById("listaEstudiantes").innerHTML=`<table><tr><th>Nombre</th><th>Sección</th><th></th></tr>${(d.estudiantes||[]).map(e=>`<tr><td>${e.Nombre_Completo}</td><td>${e.Seccion_ID}</td><td><button class="danger" onclick="eliminarEstudiante('${e.ID_Estudiante}')">Eliminar</button></td></tr>`).join("")}</table>`; document.getElementById("listaResultados").innerHTML=`<table><tr><th>Estudiante</th><th>Sección</th><th>Fecha</th><th>Nota</th><th>Estado</th><th>Correctas</th><th>Tiempo</th></tr>${(d.resultados||[]).slice(-50).reverse().map(r=>`<tr><td>${r.Nombre||r.ID_Estudiante}</td><td>${r.Seccion}</td><td>${r.Fecha}</td><td><b>${r.Nota_100}</b></td><td>${r.Estado}</td><td>${r.Correctas}</td><td>${r.Tiempo_Total_Min} min</td></tr>`).join("")}</table>`; const escritas=(d.respuestas||[]).filter(r=>String(r.Tipo)==="ESCRITA"); document.getElementById("listaEscritas").innerHTML=escritas.slice(-30).reverse().map(r=>`<div class="card" style="padding:12px"><b>${r.Nombre} — Pregunta ${r.ID_Pregunta}</b><br><i>${r.Enunciado||""}</i><br>Respuesta: ${r.Respuesta_Estudiante}<br><button class="ok" onclick="calificar('${r.ID_Respuesta}',1)">✅ Correcta (1)</button> <button class="danger" onclick="calificar('${r.ID_Respuesta}',0)">❌ Incorrecta (0)</button></div>`).join("")||"Sin escritas aún"; document.getElementById("listaRespuestas").innerHTML=`<table><tr><th>Fecha</th><th>Estudiante</th><th>Preg.</th><th>Respuesta</th><th>Correcta</th><th>Puntos</th><th>Tiempo</th></tr>${(d.respuestas||[]).slice(-100).reverse().map(r=>`<tr><td>${r.Fecha}</td><td>${r.Nombre}</td><td>${r.ID_Pregunta}</td><td>${String(r.Respuesta_Estudiante||"").substring(0,120)}</td><td>${r.Respuesta_Correcta}</td><td>${r.Correcta_1_0}</td><td>${r.Tiempo_Seg}s</td></tr>`).join("")}</table>`; }
+function editarSeccion(id){ const s=(window._doc.secciones||[]).find(x=>String(x.ID_Seccion)===id); if(!s) return; editSeccionId=id; document.getElementById("nuevaSeccionNombre").value=s.Nombre_Seccion; document.getElementById("nuevaSeccionCurso").value=s.Curso; document.getElementById("cSU").value=s.Cant_SU||8; document.getElementById("cSM").value=s.Cant_SM||3; document.getElementById("cPA").value=s.Cant_Pareados||2; document.getElementById("cES").value=s.Cant_Escritas||4; document.getElementById("cLI").value=s.Cant_Likert||3; document.getElementById("cTiempo").value=s.Tiempo_Preg_Seg||60; document.getElementById("cEspera").value=s.Tiempo_Espera_Seg||10; document.getElementById("nuevaVisible").checked=String(s.Visible_Estudiantes).toUpperCase()==="SI"; window.scrollTo(0,document.getElementById("nuevaSeccionNombre").offsetTop); }
+async function guardarSeccion(){ const payload={ID_Seccion:editSeccionId||"",Nombre_Seccion:document.getElementById("nuevaSeccionNombre").value,Curso:document.getElementById("nuevaSeccionCurso").value,Activa:"SI",Visible_Estudiantes:document.getElementById("nuevaVisible").checked?"SI":"NO",Cant_SU:document.getElementById("cSU").value,Cant_SM:document.getElementById("cSM").value,Cant_Pareados:document.getElementById("cPA").value,Cant_Escritas:document.getElementById("cES").value,Cant_Likert:document.getElementById("cLI").value,Tiempo_Preg_Seg:document.getElementById("cTiempo").value,Tiempo_Espera_Seg:document.getElementById("cEspera").value}; const d=await api({action:"guardarSeccion",clave:claveDoc,seccion:payload}); if(d.ok){ editSeccionId=""; alert("Sección guardada"); cargarDocente(); } }
+async function eliminarSeccion(id){ if(!confirm("¿Eliminar esta sección?")) return; await api({action:"eliminarSeccion",clave:claveDoc,id}); cargarDocente(); }
+async function toggleVisible(id){ await api({action:"toggleVisible",clave:claveDoc,id}); cargarDocente(); }
+async function guardarEstudiante(){ const nombre=document.getElementById("nuevoEstNombre").value.trim(); const sec=document.getElementById("nuevoEstSeccion").value; if(!nombre) return alert("Escribe el nombre"); await api({action:"guardarEstudiante",clave:claveDoc,nombre,seccionId:sec,seccionNombre:sec}); document.getElementById("nuevoEstNombre").value=""; cargarDocente(); }
+async function eliminarEstudiante(id){ if(!confirm("¿Eliminar estudiante?")) return; await api({action:"eliminarEstudiante",clave:claveDoc,id}); cargarDocente(); }
+async function calificar(id,correcta){ await api({action:"calificarEscrita",clave:claveDoc,idRespuesta:id,esCorrecta:correcta,puntos:correcta,nota:correcta?"Revisado por docente":"Revisado por docente"}); alert("Calificado"); cargarDocente(); }
+</script></body></html>
