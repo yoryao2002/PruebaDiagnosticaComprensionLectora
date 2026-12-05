@@ -20,7 +20,7 @@ button:disabled{opacity:.45;cursor:not-allowed}button.sec{background:#e2e8f0;col
 .timer{font-size:28px;font-weight:900;text-align:center;color:#dc2626}.espera{text-align:center;color:#64748b}
 .lock{position:fixed;right:14px;top:14px;z-index:20;background:#fff;border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.2)}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #e2e8f0;padding:8px;text-align:left;vertical-align:top}th{background:#1F3864;color:#fff}
-.nota-grande{font-size:72px;font-weight:900;text-align:center;color:#1F3864;line-height:1}.muted{color:#64748b}.hidden{display:none!important}
+.nota-grande{font-size:72px;font-weight:900;text-align:center;color:#1F3864;line-height:1}.muted{color:#64748b}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tab{padding:10px 14px;border-radius:99px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;color:#1F3864}#pantallaDocenteFull{position:fixed;inset:0;background:#f1f5f9;z-index:50;overflow:auto;display:none}#pantallaDocenteFull.show{display:block}.docTop{background:#1F3864;color:#fff;padding:16px;position:sticky;top:0;z-index:5}.tab.active{background:#1F3864;color:#fff;border-color:#1F3864}.field label{font-size:13px;color:#334155;font-weight:700}.field small{color:#64748b;font-size:12px;display:block;margin-top:4px}.legend{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:14px;line-height:1.6}
 @media print{header,.lock,.no-print{display:none!important}.wrap{max-width:100%}}
 </style></head>
 <body oncopy="return false" oncut="return false" onpaste="return false" oncontextmenu="return false">
@@ -76,26 +76,115 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div id="loginDoc"><label>Clave docente (la escribes cada vez, no se guarda)</label><input id="clave" type="password"><button onclick="login()" style="margin-top:10px;width:100%">Entrar</button></div>
 <div id="panelDoc" class="hidden">
 <div class="controls"><button onclick="cargarDocente()">🔄 Actualizar datos</button><button class="sec" onclick="cerrarDocente()">Cerrar zona docente</button></div>
+<div class="tabs">
+<button class="tab active" data-tab="tabSecciones" onclick="mostrarTab('tabSecciones',this)">📚 Secciones</button>
+<button class="tab" data-tab="tabEstudiantes" onclick="mostrarTab('tabEstudiantes',this)">👥 Estudiantes</button>
+<button class="tab" data-tab="tabResultados" onclick="mostrarTab('tabResultados',this)">📊 Resultados</button>
+<button class="tab" data-tab="tabEscritas" onclick="mostrarTab('tabEscritas',this)">✍️ Escritas por revisar</button>
+<button class="tab" data-tab="tabRespuestas" onclick="mostrarTab('tabRespuestas',this)">📝 Todas las respuestas</button>
+</div>
+<div id="tabSecciones" class="tabPane">
 <h3>⚙️ Control por sección — cuántas preguntas salen</h3>
 <p class="muted">Aquí decides cuántas preguntas de cada tipo le saldrán a cada sección. También puedes poner la actividad visible o invisible.</p>
 <div id="listaSecciones"></div>
+<div class="legend">👉 <b>¿Qué significa cada número?</b> Aquí decides <b>cuántas preguntas</b> le van a salir a cada estudiante de esa sección. Ejemplo: si pones 8 en Selección Única, le salen 8 de ese tipo, al azar. Total en el ejemplo: 8+3+2+4+3 = <b>20 preguntas</b>.</div>
 <h3>➕ Crear / Editar sección</h3>
-<input id="nuevaSeccionNombre" placeholder="Nombre de la sección, ej: Lectoescritura I - B3">
-<input id="nuevaSeccionCurso" placeholder="Curso, ej: Lectoescritura I" value="Lectoescritura I">
-<div class="row"><input id="cSU" type="number" value="8" placeholder="Cant. Selección Única"><input id="cSM" type="number" value="3" placeholder="Cant. Selección Múltiple"><input id="cPA" type="number" value="2" placeholder="Cant. Pareados"><input id="cES" type="number" value="4" placeholder="Cant. Escritas"><input id="cLI" type="number" value="3" placeholder="Cant. Likert"></div>
-<div class="row"><input id="cTiempo" type="number" value="60" placeholder="Tiempo por pregunta (seg)"><input id="cEspera" type="number" value="10" placeholder="Tiempo de reflexión antes de Continuar (seg)"></div>
+<label>Nombre de la sección</label><input id="nuevaSeccionNombre" placeholder="Ej: Lectoescritura I - B3">
+<label>Curso</label><input id="nuevaSeccionCurso" placeholder="Ej: Lectoescritura I" value="Lectoescritura I">
+<h4>¿Cuántas preguntas de cada tipo?</h4>
+<div class="row">
+<div class="field"><label>✅ Selección Única</label><input id="cSU" type="number" value="8"><small>Preguntas con 1 respuesta correcta (A, B, C o D)</small></div>
+<div class="field"><label>☑️ Selección Múltiple</label><input id="cSM" type="number" value="3"><small>Preguntas con 2 o 3 respuestas correctas</small></div>
+<div class="field"><label>🔗 Términos Pareados</label><input id="cPA" type="number" value="2"><small>Relacionar concepto con su definición</small></div>
+<div class="field"><label>✍️ Respuesta Escrita</label><input id="cES" type="number" value="4"><small>El estudiante escribe con sus palabras. Tú la revisas después.</small></div>
+<div class="field"><label>😊 Escala Likert</label><input id="cLI" type="number" value="3"><small>Opinión del 1 al 4. No tiene nota, solo diagnóstico.</small></div>
+</div>
+<h4>⏱️ Tiempos</h4>
+<div class="row">
+<div class="field"><label>Tiempo por pregunta (segundos)</label><input id="cTiempo" type="number" value="60"><small>Si se acaba, avanza sola a la siguiente. Las escritas y Likert NO tienen tiempo.</small></div>
+<div class="field"><label>Tiempo para reflexionar antes de Continuar (segundos)</label><input id="cEspera" type="number" value="10"><small>El botón Continuar está bloqueado este tiempo para que piense, no responda a lo loco.</small></div>
+</div>
 <label><input type="checkbox" id="nuevaVisible" checked style="width:auto"> Visible para estudiantes</label>
 <button onclick="guardarSeccion()">Guardar sección</button>
-<h3>👥 Estudiantes</h3><div class="row"><input id="nuevoEstNombre" placeholder="Nombre completo del estudiante"><select id="nuevoEstSeccion"></select><button onclick="guardarEstudiante()">Agregar estudiante</button></div><div id="listaEstudiantes"></div>
-<h3>📊 Resultados — todo lo que hizo cada estudiante</h3><div id="listaResultados"></div>
-<h3>✍️ Respuestas escritas por revisar</h3><div id="listaEscritas"></div>
-<h3>📝 Todas las respuestas (detalle)</h3><div id="listaRespuestas" style="max-height:420px;overflow:auto"></div>
+</div><div id="tabEstudiantes" class="tabPane hidden"><p class="muted">Aquí agregas o eliminas estudiantes. El nombre debe ser <b>exactamente</b> como lo va a escribir el estudiante.</p><h3>👥 Estudiantes</h3><div class="row"><input id="nuevoEstNombre" placeholder="Nombre completo del estudiante"><select id="nuevoEstSeccion"></select><button onclick="guardarEstudiante()">Agregar estudiante</button></div><div id="listaEstudiantes"></div>
+</div><div id="tabResultados" class="tabPane hidden"><p class="muted">Cada fila es un intento. Ves <b>quién, cuándo, cuánto tardó, cuántas correctas y su nota</b>.</p><h3>📊 Resultados — todo lo que hizo cada estudiante</h3><div id="listaResultados"></div>
+</div><div id="tabEscritas" class="tabPane hidden"><p class="muted">Estas NO se califican solas. Léelas y pulsa <b>✅ Correcta</b> o <b>❌ Incorrecta</b>.</p><h3>✍️ Respuestas escritas por revisar</h3><div id="listaEscritas"></div>
+</div><div id="tabRespuestas" class="tabPane hidden"><p class="muted">Detalle pregunta por pregunta: qué respondió, si estuvo bien, cuánto tardó.</p><h3>📝 Todas las respuestas (detalle)</h3><div id="listaRespuestas" style="max-height:420px;overflow:auto"></div>
 </div></div>
 </div>
+
+<div id="pantallaDocenteFull">
+<div class="docTop"><div style="max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="margin:0;color:#fff">🔒 Zona Docente — Pantalla independiente</h2><p style="margin:4px 0 0;opacity:.9">Profesor Jorge Díaz • Aquí controlas todo. Los estudiantes NO ven esto.</p></div><button class="sec" onclick="cerrarDocente()">✖ Salir a pantalla del estudiante</button></div></div>
+<div style="max-width:900px;margin:0 auto;padding:18px 14px 60px">
+<div id="loginDoc2" class="card"><h2>Entra con tu clave</h2><p class="muted">Escribe tu clave cada vez, no se guarda. Tu clave actual es <b>7863</b>.</p><label>Clave docente</label><input id="clave" type="password" inputmode="numeric" placeholder="Escribe 7863"><button onclick="login()" style="margin-top:10px;width:100%">Entrar a zona docente →</button><p id="loginError" class="muted"></p></div>
+<div id="panelDoc2" class="hidden">
+<div class="card"><div class="controls"><button onclick="cargarDocente()">🔄 Actualizar datos</button><button class="sec" onclick="cerrarDocente()">✖ Salir</button></div>
+<div class="tabs">
+<button class="tab active" onclick="mostrarTab('tabSecciones',this)">📚 Secciones</button>
+<button class="tab" onclick="mostrarTab('tabLectura',this)">📖 Lectura completa</button>
+<button class="tab" onclick="mostrarTab('tabEstudiantes',this)">👥 Estudiantes</button>
+<button class="tab" onclick="mostrarTab('tabResultados',this)">📊 Resultados</button>
+<button class="tab" onclick="mostrarTab('tabEscritas',this)">✍️ Escritas por revisar</button>
+<button class="tab" onclick="mostrarTab('tabRespuestas',this)">📝 Todas las respuestas</button>
+</div>
+<div id="tabSecciones" class="tabPane">
+<div class="legend">👉 <b>¿Qué significa cada número?</b> Aquí decides <b>cuántas preguntas</b> le van a salir a cada estudiante de esa sección. Ejemplo: 8+3+2+4+3 = <b>20 preguntas</b>.</div>
+<div id="listaSecciones"></div>
+<h3>➕ Crear / Editar sección</h3>
+<label>Nombre de la sección</label><input id="nuevaSeccionNombre" placeholder="Ej: Lectoescritura I - B3">
+<label>Curso</label><input id="nuevaSeccionCurso" value="Lectoescritura I">
+<h4>¿Cuántas preguntas de cada tipo?</h4>
+<div class="row">
+<div class="field"><label>✅ Selección Única</label><input id="cSU" type="number" value="8"><small>1 respuesta correcta (A, B, C o D)</small></div>
+<div class="field"><label>☑️ Selección Múltiple</label><input id="cSM" type="number" value="3"><small>2 o 3 respuestas correctas</small></div>
+<div class="field"><label>🔗 Términos Pareados</label><input id="cPA" type="number" value="2"><small>Relacionar concepto con definición</small></div>
+<div class="field"><label>✍️ Respuesta Escrita</label><input id="cES" type="number" value="4"><small>Escribe con sus palabras. Tú la revisas después.</small></div>
+<div class="field"><label>😊 Escala Likert</label><input id="cLI" type="number" value="3"><small>Opinión 1 al 4. Sin nota.</small></div>
+</div>
+<h4>⏱️ Tiempos</h4>
+<div class="row">
+<div class="field"><label>Tiempo por pregunta (segundos)</label><input id="cTiempo" type="number" value="60"><small>Si se acaba, avanza sola. Escritas y Likert NO tienen tiempo.</small></div>
+<div class="field"><label>Tiempo para reflexionar antes de Continuar (segundos)</label><input id="cEspera" type="number" value="10"><small>Botón Continuar bloqueado ese tiempo para que piense.</small></div>
+</div>
+<label><input type="checkbox" id="nuevaVisible" checked style="width:auto"> Visible para estudiantes</label>
+<button onclick="guardarSeccion()" id="btnGuardarSeccion">Guardar sección</button>
+<p class="muted" id="msgSeccion"></p>
+</div>
+<div id="tabLectura" class="tabPane hidden">
+<h3>📖 Lectura completa — Capítulo I</h3>
+<p class="muted">Aquí pegas <b>TODO el capítulo, sin resumir</b>. Eso es lo que verán los estudiantes antes de las preguntas. Se guarda en tu Sheet, hoja Config, fila LECTURA_TEXTO.</p>
+<label>Pega aquí el Capítulo I completo</label>
+<textarea id="textoLecturaDocente" style="min-height:260px" placeholder="Pega aquí TODO el Capítulo I del Principito..."></textarea>
+<button onclick="guardarLectura()">💾 Guardar lectura completa</button>
+<p class="muted" id="msgLectura"></p>
+</div>
+<div id="tabEstudiantes" class="tabPane hidden">
+<p class="muted">Agregas o eliminas estudiantes. El nombre debe ser <b>exactamente</b> como lo va a escribir el estudiante.</p>
+<h3>👥 Estudiantes</h3><div class="row"><input id="nuevoEstNombre" placeholder="Nombre completo del estudiante"><select id="nuevoEstSeccion"></select><button onclick="guardarEstudiante()">Agregar estudiante</button></div><div id="listaEstudiantes"></div>
+</div>
+<div id="tabResultados" class="tabPane hidden">
+<p class="muted">Cada fila es un intento. Ves <b>quién, cuándo, cuánto tardó, cuántas correctas y su nota</b>.</p>
+<h3>📊 Resultados</h3><div id="listaResultados"></div>
+</div>
+<div id="tabEscritas" class="tabPane hidden">
+<p class="muted">Estas NO se califican solas. Léelas y pulsa <b>✅ Correcta</b> o <b>❌ Incorrecta</b>.</p>
+<h3>✍️ Escritas por revisar</h3><div id="listaEscritas"></div>
+</div>
+<div id="tabRespuestas" class="tabPane hidden">
+<p class="muted">Detalle pregunta por pregunta: qué respondió, si estuvo bien, cuánto tardó.</p>
+<h3>📝 Todas las respuestas</h3><div id="listaRespuestas" style="max-height:420px;overflow:auto"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJSFb6Rh17gwtjuLq97AesCNVrg7Hua8Hdp52bx9Cs8VpfNXnEn-XaDFLTvLf4sMnE/exec"; // <-- Pega aquí la URL de Apps Script /exec
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDgS51pDPhdezc_AJW7XU0SXXdwORw8aUS3LG7YrW8Qd1wnZiWCOimUChuL4UlAV1k/exec"; // <-- Pega aquí la URL de Apps Script /exec
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/18la16NqRw8TKC3ScOi6hRatGAfb0Rgqm1fmF4rdGT2M/edit";
 document.getElementById("fechaHoy").textContent = new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const LECTURA_FALLBACK = "EL DOCENTE AÚN NO HA PEGADO EL CAPÍTULO COMPLETO.
+
+Docente: entra al 🔒 > pestaña Lectura y pega ahí TODO el Capítulo I del Principito (sin resumir) y pulsa Guardar lectura. Después los estudiantes verán el capítulo completo.";
 let secciones=[], examen=[], idx=0, intento="", inicioPrueba=null, respuestas=[], nombreEst="", seccionId="", tiempoPreg=60, tiempoEspera=10, lecturaTexto="", tamLetra=18, timerInt=null, segPreg=0, segLectura=0, cronLect=null, claveDoc="", editSeccionId="";
 async function api(payload){
   // GET con ?action + ?data : Apps Script lo acepta sin preflight CORS y sin redirección de POST
@@ -108,7 +197,7 @@ async function cargarPublico(){ try{ const d=await api({action:"getPublic"}); se
 cargarPublico();
 function bloquearCopiar(e){ e.preventDefault(); return false; }
 document.addEventListener("copy",bloquearCopiar); document.addEventListener("paste",e=>{ if(e.target.id!=="clave") e.preventDefault(); });
-async function comenzar(){ nombreEst=document.getElementById("nombre").value.trim(); seccionId=document.getElementById("seccionSel").value; if(!nombreEst){alert("Escribe tu nombre completo.");return;} if(!seccionId){alert("Selecciona tu sección.");return;} const d=await api({action:"iniciarPrueba",nombre:nombreEst,seccionId}); if(!d.ok){alert(d.msg||"No se pudo iniciar");return;} examen=d.examen; intento=d.intento; lecturaTexto=d.lectura; tiempoPreg=d.tiempoPreg||60; tiempoEspera=d.tiempoEspera||10; inicioPrueba=new Date(); document.getElementById("pantallaInicio").classList.add("hidden"); document.getElementById("pantallaLectura").classList.remove("hidden"); document.getElementById("textoLectura").textContent=lecturaTexto||"Lectura no disponible. Pide al docente revisar Config > LECTURA_TEXTO."; document.getElementById("minLectura").textContent=60; segLectura=0; cronLect=setInterval(()=>{ segLectura++; document.getElementById("cronLectura").textContent=segLectura; if(segLectura>=60) document.getElementById("btnALasPreguntas").disabled=false; },1000); window.scrollTo(0,0); }
+async function comenzar(){ nombreEst=document.getElementById("nombre").value.trim(); seccionId=document.getElementById("seccionSel").value; if(!nombreEst){alert("Escribe tu nombre completo.");return;} if(!seccionId){alert("Selecciona tu sección.");return;} const d=await api({action:"iniciarPrueba",nombre:nombreEst,seccionId}); if(!d.ok){alert(d.msg||"No se pudo iniciar");return;} examen=d.examen; intento=d.intento; lecturaTexto=(d.lectura && String(d.lectura).trim().length>20) ? d.lectura : LECTURA_FALLBACK; tiempoPreg=d.tiempoPreg||60; tiempoEspera=d.tiempoEspera||10; inicioPrueba=new Date(); document.getElementById("pantallaInicio").classList.add("hidden"); document.getElementById("pantallaLectura").classList.remove("hidden"); document.getElementById("textoLectura").textContent=lecturaTexto||LECTURA_FALLBACK; document.getElementById("minLectura").textContent=60; segLectura=0; cronLect=setInterval(()=>{ segLectura++; document.getElementById("cronLectura").textContent=segLectura; if(segLectura>=60) document.getElementById("btnALasPreguntas").disabled=false; },1000); window.scrollTo(0,0); }
 function cambiarLetra(d){ tamLetra=Math.max(14,Math.min(30,tamLetra+d)); document.getElementById("textoLectura").style.fontSize=tamLetra+"px"; }
 function leerEnVozAlta(){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(lecturaTexto); u.lang="es-ES"; u.rate=0.95; speechSynthesis.speak(u);}catch(e){alert("Tu navegador no soporta lectura en voz alta.");} }
 function detenerVoz(){ try{speechSynthesis.cancel();}catch(e){} }
@@ -131,10 +220,24 @@ async function finalizar(){ clearInterval(timerInt); clearInterval(esperaInt); c
   const porNivel={}; respuestas.forEach(r=>{ const q=examen.find(x=>String(x.ID)===String(r.preguntaId)); const niv=q?q.Nivel:""; if(!porNivel[niv]) porNivel[niv]={t:0,c:0}; if(r.tipo!=="LIKERT"){porNivel[niv].t++; if(r.esCorrecta) porNivel[niv].c++;} }); let consejos="<h3>¿Cómo andas en comprensión?</h3><ul>"; for(let n in porNivel){ const p=porNivel[n]; const pct=p.t?Math.round(p.c/p.t*100):0; consejos+=`<li><b>${n||"General"}:</b> ${p.c} de ${p.t} correctas (${pct}%) — ${pct>=70?"✅ Fortaleza: sigue así.":pct>=40?"⚠️ En proceso: relee buscando evidencia en el texto.":"🔴 A reforzar: vuelve a la lectura y subraya ideas clave."}</li>`; } consejos+=`</ul><p><b>Consejo general:</b> ${nota>=65?"¡Muy bien! Tu reto ahora es explicar con evidencia y cuidar tu escritura.":"No te desanimes. La comprensión se entrena: lee de nuevo el capítulo, pregunta qué quiso decir el autor y explica con tus palabras."} Tus respuestas escritas serán revisadas por el docente y pueden ajustar tu nota.</p>`; document.getElementById("consejos").innerHTML=consejos; window._pdf={nota,nombre:nombreEst,fecha:new Date().toLocaleDateString("es-HN"),consejos, respuestas}; window.scrollTo(0,0); }
 function descargarPDF(){ const d=window._pdf; if(!d) return; const w=window.open("","_blank"); w.document.write(`<html><head><title>Evidencia</title><style>body{font-family:Arial;padding:30px}h1{color:#1F3864}.nota{font-size:80px;font-weight:900;color:#1F3864;text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px}</style></head><body><h1>Prueba Diagnóstica Comprensión Lectora y Expresión Escrita</h1><p>Profesor Jorge Díaz • UPNFM • Lectoescritura I</p><p><b>Estudiante:</b> ${d.nombre}<br><b>Actividad:</b> Prueba Diagnóstica Comprensión Lectora y Expresión Escrita<br><b>Fecha:</b> ${d.fecha}</p><div class="nota">${d.nota} / 100</div><p style="text-align:center"><b>${d.nota>=65?"APROBADO":"REPROBADO — puede reforzar y volver a intentar si el docente lo habilita"}</b></p>${d.consejos}<h3>Detalle de respuestas</h3><table><tr><th>#</th><th>Pregunta</th><th>Tu respuesta</th><th>Correcta</th></tr>${d.respuestas.map((r,i)=>`<tr><td>${i+1}</td><td>${r.enunciado}</td><td>${r.respuesta}</td><td>${r.tipo==="LIKERT"||r.tipo==="ESCRITA"?"Revisión docente":r.correcta}</td></tr>`).join("")}</table><p style="font-size:12px;color:#666">Evidencia generada desde la aplicación del docente. Las preguntas escritas quedan pendientes de revisión docente.</p><script>window.print()<\/script></body></html>`); }
 // DOCENTE
-function abrirDocente(){ document.getElementById("pantallaDocente").classList.remove("hidden"); window.scrollTo(0,document.getElementById("pantallaDocente").offsetTop); }
-function cerrarDocente(){ document.getElementById("pantallaDocente").classList.add("hidden"); }
-async function login(){ claveDoc=document.getElementById("clave").value; const d=await api({action:"loginDocente",clave:claveDoc}); if(!d.ok){alert("Clave incorrecta");return;} document.getElementById("loginDoc").classList.add("hidden"); document.getElementById("panelDoc").classList.remove("hidden"); cargarDocente(); }
-async function cargarDocente(){ const d=await api({action:"docenteDatos",clave:claveDoc}); if(!d.ok){alert("Sesión expirada");return;} window._doc=d; document.getElementById("listaSecciones").innerHTML=(d.secciones||[]).map(s=>`<div class="card" style="padding:12px"><b>${s.Nombre_Seccion}</b> (${s.ID_Seccion}) • Visible: <b>${s.Visible_Estudiantes}</b> • Activa: ${s.Activa}<br>SU:${s.Cant_SU||8} SM:${s.Cant_SM||3} Pareados:${s.Cant_Pareados||2} Escritas:${s.Cant_Escritas||4} Likert:${s.Cant_Likert||3} • Tiempo preg: ${s.Tiempo_Preg_Seg||60}s • Espera: ${s.Tiempo_Espera_Seg||10}s<br><button class="sec" onclick="editarSeccion('${s.ID_Seccion}')">✏️ Editar</button> <button class="sec" onclick="toggleVisible('${s.ID_Seccion}')">👁 Visible / Invisible</button> <button class="danger" onclick="eliminarSeccion('${s.ID_Seccion}')">🗑 Eliminar</button></div>`).join("")||"Sin secciones"; document.getElementById("nuevoEstSeccion").innerHTML=(d.secciones||[]).map(s=>`<option value="${s.ID_Seccion}">${s.Nombre_Seccion}</option>`).join(""); document.getElementById("listaEstudiantes").innerHTML=`<table><tr><th>Nombre</th><th>Sección</th><th></th></tr>${(d.estudiantes||[]).map(e=>`<tr><td>${e.Nombre_Completo}</td><td>${e.Seccion_ID}</td><td><button class="danger" onclick="eliminarEstudiante('${e.ID_Estudiante}')">Eliminar</button></td></tr>`).join("")}</table>`; document.getElementById("listaResultados").innerHTML=`<table><tr><th>Estudiante</th><th>Sección</th><th>Fecha</th><th>Nota</th><th>Estado</th><th>Correctas</th><th>Tiempo</th></tr>${(d.resultados||[]).slice(-50).reverse().map(r=>`<tr><td>${r.Nombre||r.ID_Estudiante}</td><td>${r.Seccion}</td><td>${r.Fecha}</td><td><b>${r.Nota_100}</b></td><td>${r.Estado}</td><td>${r.Correctas}</td><td>${r.Tiempo_Total_Min} min</td></tr>`).join("")}</table>`; const escritas=(d.respuestas||[]).filter(r=>String(r.Tipo)==="ESCRITA"); document.getElementById("listaEscritas").innerHTML=escritas.slice(-30).reverse().map(r=>`<div class="card" style="padding:12px"><b>${r.Nombre} — Pregunta ${r.ID_Pregunta}</b><br><i>${r.Enunciado||""}</i><br>Respuesta: ${r.Respuesta_Estudiante}<br><button class="ok" onclick="calificar('${r.ID_Respuesta}',1)">✅ Correcta (1)</button> <button class="danger" onclick="calificar('${r.ID_Respuesta}',0)">❌ Incorrecta (0)</button></div>`).join("")||"Sin escritas aún"; document.getElementById("listaRespuestas").innerHTML=`<table><tr><th>Fecha</th><th>Estudiante</th><th>Preg.</th><th>Respuesta</th><th>Correcta</th><th>Puntos</th><th>Tiempo</th></tr>${(d.respuestas||[]).slice(-100).reverse().map(r=>`<tr><td>${r.Fecha}</td><td>${r.Nombre}</td><td>${r.ID_Pregunta}</td><td>${String(r.Respuesta_Estudiante||"").substring(0,120)}</td><td>${r.Respuesta_Correcta}</td><td>${r.Correcta_1_0}</td><td>${r.Tiempo_Seg}s</td></tr>`).join("")}</table>`; }
+function mostrarTab(id,btn){ document.querySelectorAll('.tabPane').forEach(d=>d.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); }
+document.addEventListener('DOMContentLoaded',()=>{ const viejo=document.getElementById('pantallaDocente'); if(viejo) viejo.remove(); });
+function abrirDocente(){ document.getElementById('pantallaDocenteFull').classList.add('show'); document.body.style.overflow='hidden'; window.scrollTo(0,0); }
+function cerrarDocente(){ document.getElementById('pantallaDocenteFull').classList.remove('show'); document.body.style.overflow=''; document.getElementById('clave').value=''; }
+async function login(){ claveDoc=document.getElementById("clave").value; const d=await api({action:"loginDocente",clave:claveDoc}); if(!d.ok){document.getElementById("loginError").textContent="❌ Clave incorrecta. Intenta de nuevo con 7863.";return;} document.getElementById("loginDoc2").classList.add("hidden"); document.getElementById("panelDoc2").classList.remove("hidden"); cargarDocente(); }
+document.addEventListener('click', async (e)=>{
+  const btn = e.target.closest('[data-accion]'); if(!btn) return;
+  const acc = btn.dataset.accion, id = btn.dataset.id;
+  try{
+    if(acc==='editar'){ editarSeccion(id); }
+    else if(acc==='visible'){ await api({action:'toggleVisible',clave:claveDoc,id}); cargarDocente(); }
+    else if(acc==='eliminarSec'){ if(confirm('¿Eliminar esta sección?')){ await api({action:'eliminarSeccion',clave:claveDoc,id}); cargarDocente(); } }
+    else if(acc==='eliminarEst'){ if(confirm('¿Eliminar estudiante?')){ await api({action:'eliminarEstudiante',clave:claveDoc,id}); cargarDocente(); } }
+    else if(acc==='calificar'){ await api({action:'calificarEscrita',clave:claveDoc,idRespuesta:id,esCorrecta:btn.dataset.valor==='1',puntos:btn.dataset.valor==='1'?1:0,nota:'Revisado por docente'}); alert('Calificado'); cargarDocente(); }
+  }catch(err){ alert('Error: '+err.message); }
+});
+async function guardarLectura(){ const txt=document.getElementById('textoLecturaDocente').value.trim(); if(!txt){ alert('Pega primero el capítulo completo'); return; } const d=await api({action:'guardarConfig',clave:claveDoc,config:{LECTURA_TEXTO:txt}}); if(d.ok){ document.getElementById('msgLectura').textContent='✅ Lectura guardada. Ya la verán los estudiantes.'; } else alert('No se guardó: '+(d.msg||'')); }
+async function cargarDocente(){ const d=await api({action:"docenteDatos",clave:claveDoc}); if(!d.ok){alert("Sesión expirada");return;} window._doc=d; if(d.config && d.config.LECTURA_TEXTO){ const ta=document.getElementById('textoLecturaDocente'); if(ta) ta.value=d.config.LECTURA_TEXTO; } document.getElementById("listaSecciones").innerHTML=(d.secciones||[]).map(s=>`<div class="card" style="padding:12px"><b>${s.Nombre_Seccion}</b> (${s.ID_Seccion}) • Visible: <b>${s.Visible_Estudiantes}</b> • Activa: ${s.Activa}<br>SU:${s.Cant_SU||8} SM:${s.Cant_SM||3} Pareados:${s.Cant_Pareados||2} Escritas:${s.Cant_Escritas||4} Likert:${s.Cant_Likert||3} • Tiempo preg: ${s.Tiempo_Preg_Seg||60}s • Espera: ${s.Tiempo_Espera_Seg||10}s<br><button class="sec" data-accion="editar" data-id="${s.ID_Seccion}">✏️ Editar</button> <button class="sec" data-accion="visible" data-id="${s.ID_Seccion}">👁 Visible / Invisible</button> <button class="danger" data-accion="eliminarSec" data-id="${s.ID_Seccion}">🗑 Eliminar</button></div>`).join("")||"Sin secciones"; document.getElementById("nuevoEstSeccion").innerHTML=(d.secciones||[]).map(s=>`<option value="${s.ID_Seccion}">${s.Nombre_Seccion}</option>`).join(""); document.getElementById("listaEstudiantes").innerHTML=`<table><tr><th>Nombre</th><th>Sección</th><th></th></tr>${(d.estudiantes||[]).map(e=>`<tr><td>${e.Nombre_Completo}</td><td>${e.Seccion_ID}</td><td><button class="danger" data-accion="eliminarEst" data-id="${e.ID_Estudiante}">Eliminar</button></td></tr>`).join("")}</table>`; document.getElementById("listaResultados").innerHTML=`<table><tr><th>Estudiante</th><th>Sección</th><th>Fecha</th><th>Nota</th><th>Estado</th><th>Correctas</th><th>Tiempo</th></tr>${(d.resultados||[]).slice(-50).reverse().map(r=>`<tr><td>${r.Nombre||r.ID_Estudiante}</td><td>${r.Seccion}</td><td>${r.Fecha}</td><td><b>${r.Nota_100}</b></td><td>${r.Estado}</td><td>${r.Correctas}</td><td>${r.Tiempo_Total_Min} min</td></tr>`).join("")}</table>`; const escritas=(d.respuestas||[]).filter(r=>String(r.Tipo)==="ESCRITA"); document.getElementById("listaEscritas").innerHTML=escritas.slice(-30).reverse().map(r=>`<div class="card" style="padding:12px"><b>${r.Nombre} — Pregunta ${r.ID_Pregunta}</b><br><i>${r.Enunciado||""}</i><br>Respuesta: ${r.Respuesta_Estudiante}<br><button class="ok" data-accion="calificar" data-id="${r.ID_Respuesta}" data-valor="1">✅ Correcta (1)</button> <button class="danger" data-accion="calificar" data-id="${r.ID_Respuesta}" data-valor="0">❌ Incorrecta (0)</button></div>`).join("")||"Sin escritas aún"; document.getElementById("listaRespuestas").innerHTML=`<table><tr><th>Fecha</th><th>Estudiante</th><th>Preg.</th><th>Respuesta</th><th>Correcta</th><th>Puntos</th><th>Tiempo</th></tr>${(d.respuestas||[]).slice(-100).reverse().map(r=>`<tr><td>${r.Fecha}</td><td>${r.Nombre}</td><td>${r.ID_Pregunta}</td><td>${String(r.Respuesta_Estudiante||"").substring(0,120)}</td><td>${r.Respuesta_Correcta}</td><td>${r.Correcta_1_0}</td><td>${r.Tiempo_Seg}s</td></tr>`).join("")}</table>`; }
 function editarSeccion(id){ const s=(window._doc.secciones||[]).find(x=>String(x.ID_Seccion)===id); if(!s) return; editSeccionId=id; document.getElementById("nuevaSeccionNombre").value=s.Nombre_Seccion; document.getElementById("nuevaSeccionCurso").value=s.Curso; document.getElementById("cSU").value=s.Cant_SU||8; document.getElementById("cSM").value=s.Cant_SM||3; document.getElementById("cPA").value=s.Cant_Pareados||2; document.getElementById("cES").value=s.Cant_Escritas||4; document.getElementById("cLI").value=s.Cant_Likert||3; document.getElementById("cTiempo").value=s.Tiempo_Preg_Seg||60; document.getElementById("cEspera").value=s.Tiempo_Espera_Seg||10; document.getElementById("nuevaVisible").checked=String(s.Visible_Estudiantes).toUpperCase()==="SI"; window.scrollTo(0,document.getElementById("nuevaSeccionNombre").offsetTop); }
 async function guardarSeccion(){ const payload={ID_Seccion:editSeccionId||"",Nombre_Seccion:document.getElementById("nuevaSeccionNombre").value,Curso:document.getElementById("nuevaSeccionCurso").value,Activa:"SI",Visible_Estudiantes:document.getElementById("nuevaVisible").checked?"SI":"NO",Cant_SU:document.getElementById("cSU").value,Cant_SM:document.getElementById("cSM").value,Cant_Pareados:document.getElementById("cPA").value,Cant_Escritas:document.getElementById("cES").value,Cant_Likert:document.getElementById("cLI").value,Tiempo_Preg_Seg:document.getElementById("cTiempo").value,Tiempo_Espera_Seg:document.getElementById("cEspera").value}; const d=await api({action:"guardarSeccion",clave:claveDoc,seccion:payload}); if(d.ok){ editSeccionId=""; alert("Sección guardada"); cargarDocente(); } }
 async function eliminarSeccion(id){ if(!confirm("¿Eliminar esta sección?")) return; await api({action:"eliminarSeccion",clave:claveDoc,id}); cargarDocente(); }
