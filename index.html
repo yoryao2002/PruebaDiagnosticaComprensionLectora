@@ -93,12 +93,18 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 </div></div>
 </div>
 <script>
-const SCRIPT_URL = "PEGAR_AQUI_URL_WEBAPP"; // <-- Pega aquí la URL de Apps Script /exec
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJSFb6Rh17gwtjuLq97AesCNVrg7Hua8Hdp52bx9Cs8VpfNXnEn-XaDFLTvLf4sMnE/exec"; // <-- Pega aquí la URL de Apps Script /exec
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/18la16NqRw8TKC3ScOi6hRatGAfb0Rgqm1fmF4rdGT2M/edit";
 document.getElementById("fechaHoy").textContent = new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 let secciones=[], examen=[], idx=0, intento="", inicioPrueba=null, respuestas=[], nombreEst="", seccionId="", tiempoPreg=60, tiempoEspera=10, lecturaTexto="", tamLetra=18, timerInt=null, segPreg=0, segLectura=0, cronLect=null, claveDoc="", editSeccionId="";
-async function api(payload){ const r=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(payload)}); return r.json(); }
-async function cargarPublico(){ try{ const d=await api({action:"getPublic"}); secciones=d.secciones||[]; const sel=document.getElementById("seccionSel"); sel.innerHTML='<option value="">Selecciona tu sección</option>'+secciones.map(s=>`<option value="${s.ID_Seccion}">${s.Nombre_Seccion} ${String(s.Visible_Estudiantes).toUpperCase()!=="SI"?"(No visible)":""}</option>`).join(""); sel.onchange=()=>{ const s=secciones.find(x=>String(x.ID_Seccion)===sel.value); document.getElementById("infoSeccion").innerHTML=s?`Actividad: <b>Prueba Diagnóstica Comprensión Lectora y Expresión Escrita</b> • Preguntas: ${(parseInt(s.Cant_SU||8)+parseInt(s.Cant_SM||3)+parseInt(s.Cant_Pareados||2)+parseInt(s.Cant_Escritas||4)+parseInt(s.Cant_Likert||3))} • Visible: <b>${s.Visible_Estudiantes}</b>`:""; }; }catch(e){ document.getElementById("seccionSel").innerHTML='<option>Error: revisa SCRIPT_URL en index.html</option>'; } }
+async function api(payload){
+  // GET con ?action + ?data : Apps Script lo acepta sin preflight CORS y sin redirección de POST
+  const url = SCRIPT_URL + "?action=" + encodeURIComponent(payload.action) + "&data=" + encodeURIComponent(JSON.stringify(payload));
+  const r = await fetch(url, {method:"GET", redirect:"follow"});
+  const txt = await r.text();
+  try{ return JSON.parse(txt); }catch(e){ throw new Error("Respuesta no JSON del WebApp: "+txt.substring(0,200)); }
+}
+async function cargarPublico(){ try{ const d=await api({action:"getPublic"}); secciones=d.secciones||[]; const sel=document.getElementById("seccionSel"); sel.innerHTML='<option value="">Selecciona tu sección</option>'+secciones.map(s=>`<option value="${s.ID_Seccion}">${s.Nombre_Seccion} ${String(s.Visible_Estudiantes).toUpperCase()!=="SI"?"(No visible)":""}</option>`).join(""); sel.onchange=()=>{ const s=secciones.find(x=>String(x.ID_Seccion)===sel.value); document.getElementById("infoSeccion").innerHTML=s?`Actividad: <b>Prueba Diagnóstica Comprensión Lectora y Expresión Escrita</b> • Preguntas: ${(parseInt(s.Cant_SU||8)+parseInt(s.Cant_SM||3)+parseInt(s.Cant_Pareados||2)+parseInt(s.Cant_Escritas||4)+parseInt(s.Cant_Likert||3))} • Visible: <b>${s.Visible_Estudiantes}</b>`:""; }; }catch(e){ document.getElementById("seccionSel").innerHTML='<option>Error: '+e.message+'</option>'; console.error(e); alert('No se pudo conectar con Apps Script.\n\n1. En Apps Script pulsa Implementar > Gestionar implementaciones > Editar > Nueva versión > Implementar.\n2. Verifica que Acceso sea: Cualquiera.\n3. Error: '+e.message); } }
 cargarPublico();
 function bloquearCopiar(e){ e.preventDefault(); return false; }
 document.addEventListener("copy",bloquearCopiar); document.addEventListener("paste",e=>{ if(e.target.id!=="clave") e.preventDefault(); });
