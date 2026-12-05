@@ -73,7 +73,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div id="tabRespuestas" class="hidden"><h3>📝 Todas las respuestas</h3><div id="listaRespuestas" style="max-height:420px;overflow:auto"></div></div>
 </div></div></div></div>
 <script>
-var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzASGrXgvesW6kEIh1AMIMLkpiIInF74TjCxhFVpYDP-17a1LAk1fF-l4PIhnP-pjT9/exec";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwZnd2pITK0ZVD1UAdHI5aWle7l9w7KR1jJ3IDjMngCg-r0zHHdqcfBZLFjUiw2KG8k/exec";
 document.getElementById("fechaHoy").textContent = new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 var secciones=[], examen=[], idx=0, intento="", inicioPrueba=null, respuestas=[], nombreEst="", seccionId="", tiempoPreg=60, tiempoEspera=10, lecturaTexto="", tamLetra=18, timerInt=null, segPreg=0, segLectura=0, cronLect=null, claveDoc="", editSeccionId="";
 function show(id){ ["pInicio","pLectura","pPreg","pResultado"].forEach(function(x){ document.getElementById(x).classList.add("hidden"); }); document.getElementById(id).classList.remove("hidden"); }
@@ -214,11 +214,12 @@ document.getElementById("btnLogin").addEventListener("click", async function(){
   claveDoc=document.getElementById("clave").value; if(!claveDoc){ document.getElementById("loginError").textContent="Escribe la clave."; return; }
   try{ var d=await api({action:"loginDocente",clave:claveDoc}); if(!d.ok){ document.getElementById("loginError").textContent="❌ Clave incorrecta. Tu clave es privada."; return; } document.getElementById("loginDoc").classList.add("hidden"); document.getElementById("panelDoc").classList.remove("hidden"); cargarDocente(); }catch(e){ document.getElementById("loginError").textContent="Error de conexión: "+e.message; }
 });
-document.getElementById("btnActualizar").addEventListener("click", cargarDocente);
+document.getElementById("textoLecturaDocente").addEventListener("input", function(){ window._lecturaSucia=true; document.getElementById("msgLectura").textContent="✏️ Tienes cambios sin guardar. Pulsa Guardar lectura completa."; });
+document.getElementById("btnActualizar").addEventListener("click", function(){ if(window._lecturaSucia && !confirm("Tienes cambios en la lectura sin guardar. ¿Actualizar de todos modos y perderlos?")) return; window._lecturaSucia=false; cargarDocente(); });
 async function cargarDocente(){
   try{
     var d=await api({action:"docenteDatos",clave:claveDoc}); if(!d.ok){ alert("Sesión expirada"); return; } window._doc=d;
-    if(d.config && d.config.LECTURA_TEXTO){ var ta=document.getElementById("textoLecturaDocente"); if(ta){ if(ta.innerHTML!==undefined) ta.innerHTML=d.config.LECTURA_TEXTO; else ta.value=d.config.LECTURA_TEXTO; } }
+    if(d.config && d.config.LECTURA_TEXTO){ var ta=document.getElementById("textoLecturaDocente"); if(ta){ var yaTiene=String(ta.innerHTML||ta.value||'').replace(/<[^>]+>/g,'').trim().length>20; if(!yaTiene || !window._lecturaYaCargada){ if(ta.innerHTML!==undefined) ta.innerHTML=d.config.LECTURA_TEXTO||''; else ta.value=d.config.LECTURA_TEXTO||''; window._lecturaYaCargada=true; } } }
     document.getElementById("listaSecciones").innerHTML=(d.secciones||[]).map(function(s){ return '<div class="card" style="padding:12px"><b>'+s.Nombre_Seccion+'</b> ('+s.ID_Seccion+') • Visible: <b>'+s.Visible_Estudiantes+'</b><br>SU:'+(s.Cant_SU||8)+' SM:'+(s.Cant_SM||3)+' Pareados:'+(s.Cant_Pareados||2)+' Escritas:'+(s.Cant_Escritas||4)+' Likert:'+(s.Cant_Likert||3)+' • Tiempo: '+(s.Tiempo_Preg_Seg||60)+'s • Espera: '+(s.Tiempo_Espera_Seg||10)+'s<br><button class="sec" data-accion="editar" data-id="'+s.ID_Seccion+'" type="button">✏️ Editar</button> <button class="sec" data-accion="visible" data-id="'+s.ID_Seccion+'" type="button">👁 Visible / Invisible</button> <button class="danger" data-accion="eliminarSec" data-id="'+s.ID_Seccion+'" type="button">🗑 Eliminar</button></div>'; }).join("")||"Sin secciones";
     document.getElementById("nuevoEstSeccion").innerHTML=(d.secciones||[]).map(function(s){ return '<option value="'+s.ID_Seccion+'">'+s.Nombre_Seccion+'</option>'; }).join("");
     document.getElementById("listaEstudiantes").innerHTML='<table><tr><th>Nombre</th><th>Sección</th><th></th></tr>'+(d.estudiantes||[]).map(function(e){ return '<tr><td>'+e.Nombre_Completo+'</td><td>'+e.Seccion_ID+'</td><td><button class="danger" data-accion="eliminarEst" data-id="'+e.ID_Estudiante+'" type="button">Eliminar</button></td></tr>'; }).join("")+'</table>';
@@ -243,6 +244,19 @@ document.getElementById("btnGuardarSeccion").addEventListener("click", async fun
   if(!payload.Nombre_Seccion){ alert("Escribe el nombre de la sección"); return; }
   try{ var d=await api({action:"guardarSeccion",clave:claveDoc,seccion:payload}); if(d.ok){ editSeccionId=""; document.getElementById("msgSeccion").textContent="✅ Sección guardada"; cargarDocente(); } }catch(e){ alert("Error: "+e.message); }
 });
-document.getElementById("btnGuardarLectura").addEventListener("click", async function(){ var el=document.getElementById("textoLecturaDocente"); var txt=(el.innerHTML!==undefined?el.innerHTML:el.value||"").trim(); if(!txt){ alert("Pega primero el capítulo completo"); return; } try{ var d=await api({action:"guardarConfig",clave:claveDoc,config:{LECTURA_TEXTO:txt}}); if(d.ok) document.getElementById("msgLectura").textContent="✅ Lectura guardada."; }catch(e){ alert("Error: "+e.message); } });
+document.getElementById("btnGuardarLectura").addEventListener("click", async function(){
+  var el=document.getElementById("textoLecturaDocente"); var txt=(el.innerHTML!==undefined?el.innerHTML:el.value||"").trim();
+  if(!txt){ alert("Pega primero el capítulo completo"); return; }
+  var btn=document.getElementById("btnGuardarLectura"); btn.disabled=true; btn.textContent="⏳ Guardando...";
+  try{
+    var TAM=900; var total=Math.ceil(txt.length/TAM);
+    for(var i=0;i<total;i++){ var parte=txt.substring(i*TAM,(i+1)*TAM); var d=await api({action:"guardarConfigParte",clave:claveDoc,indice:i,total:total,parte:parte}); if(!d.ok) throw new Error("Parte "+(i+1)+" no se guardó"); document.getElementById("msgLectura").textContent="Guardando parte "+(i+1)+" de "+total+"..."; }
+    // Verificar que quedó en el Excel
+    var ver=await api({action:"verificarLectura",clave:claveDoc});
+    if(ver.ok && Math.abs(parseInt(ver.largo)-txt.length)<20){ document.getElementById("msgLectura").textContent="✅ Guardado de verdad en el Excel. Largo guardado: "+ver.largo+" caracteres. Hora: "+new Date().toLocaleTimeString("es-HN"); window._lecturaYaCargada=true; }
+    else { document.getElementById("msgLectura").textContent="⚠️ Se mandó pero el Excel dice otro largo ("+ver.largo+" vs "+txt.length+"). Vuelve a pulsar Guardar."; }
+  }catch(e){ document.getElementById("msgLectura").textContent="❌ No se guardó: "+e.message+" — Intenta de nuevo."; }
+  btn.disabled=false; btn.textContent="💾 Guardar lectura completa";
+});
 document.getElementById("btnAgregarEst").addEventListener("click", async function(){ var nombre=document.getElementById("nuevoEstNombre").value.trim(); var sec=document.getElementById("nuevoEstSeccion").value; if(!nombre){ alert("Escribe el nombre"); return; } try{ await api({action:"guardarEstudiante",clave:claveDoc,nombre:nombre,seccionId:sec,seccionNombre:sec}); document.getElementById("nuevoEstNombre").value=""; cargarDocente(); }catch(e){ alert("Error: "+e.message); } });
 </script></body></html>
