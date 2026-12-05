@@ -15,7 +15,7 @@ button{background:#1F3864;color:#fff;border:0;padding:13px 18px;border-radius:10
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tab{padding:10px 14px;border-radius:99px;border:1.5px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;color:#1F3864}.tab.active{background:#1F3864;color:#fff}
 #docFull{position:fixed;inset:0;background:#f1f5f9;z-index:200;overflow:auto;display:none}#docFull.show{display:block}.docTop{background:#1F3864;color:#fff;padding:16px;position:sticky;top:0}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #e2e8f0;padding:8px;text-align:left;vertical-align:top}th{background:#1F3864;color:#fff}
-.nota-grande{font-size:72px;font-weight:900;text-align:center;color:#1F3864}.legend{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:14px;line-height:1.6}.field small{color:#64748b;font-size:12px;display:block;margin-top:4px}
+.nota-grande{font-size:72px;font-weight:900;text-align:center;color:#1F3864}.legend{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:14px;line-height:1.6}.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.toolbar button{background:#fff;color:#111;border:1.5px solid #cbd5e1;padding:8px 12px;font-size:14px}.toolbar select{width:auto;padding:8px}.editor{min-height:280px;border:1.5px solid #cbd5e1;border-radius:10px;padding:14px;background:#fff;font-size:16px;line-height:1.7;outline:none;white-space:pre-wrap}.editor:empty:before{content:attr(data-placeholder);color:#94a3b8}.field small{color:#64748b;font-size:12px;display:block;margin-top:4px}
 </style></head><body>
 <button class="lock" id="btnLock" type="button">🔒</button>
 <header><h1>Prueba Diagnóstica Comprensión Lectora<br>y Expresión Escrita</h1><p>Profesor Jorge Díaz • <span id="fechaHoy"></span></p></header>
@@ -48,7 +48,22 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div class="row"><div><label>✅ Selección Única</label><input id="cSU" type="number" value="8"><small>1 respuesta correcta</small></div><div><label>☑️ Selección Múltiple</label><input id="cSM" type="number" value="3"><small>2 o 3 correctas</small></div><div><label>🔗 Pareados</label><input id="cPA" type="number" value="2"><small>Relacionar concepto</small></div><div><label>✍️ Escrita</label><input id="cES" type="number" value="4"><small>Tú la revisas</small></div><div><label>😊 Likert</label><input id="cLI" type="number" value="3"><small>Opinión 1 al 4, sin nota</small></div></div>
 <div class="row"><div><label>Tiempo por pregunta (seg)</label><input id="cTiempo" type="number" value="60"><small>Si se acaba, avanza sola. Escritas/Likert sin tiempo.</small></div><div><label>Tiempo para reflexionar (seg)</label><input id="cEspera" type="number" value="10"><small>Continuar bloqueado ese tiempo.</small></div></div>
 <label><input type="checkbox" id="nuevaVisible" checked style="width:auto"> Visible para estudiantes</label><button id="btnGuardarSeccion" type="button">Guardar sección</button><p id="msgSeccion"></p></div>
-<div id="tabLectura" class="hidden"><h3>📖 Lectura completa — Capítulo I</h3><p class="muted">Pega <b>TODO el capítulo, sin resumir</b>. Se guarda en Config &gt; LECTURA_TEXTO.</p><div class="legend">🎨 <b>¿Quieres un dibujo entre párrafos?</b><br>1. Sube el dibujo a tu Drive &gt; clic derecho &gt; Compartir &gt; Cualquiera con el enlace puede ver.<br>2. Copia el enlace.<br>3. En el texto, en una línea sola, escribe:<br><b>[IMAGEN: pega aquí el enlace]</b><br>Ejemplo:<br><code>[IMAGEN: https://drive.google.com/file/d/ABC123/view?usp=sharing]</code><br>La app lo muestra como imagen entre los párrafos. Puedes poner tantos dibujos como quieras.</div><label>Pega aquí el Capítulo I completo</label><textarea id="textoLecturaDocente" style="min-height:260px" placeholder="Pega aquí TODO el Capítulo I..."></textarea><button id="btnGuardarLectura" type="button">💾 Guardar lectura completa</button><p id="msgLectura"></p></div>
+<div id="tabLectura" class="hidden"><h3>📖 Lectura completa — Capítulo I</h3><p class="muted">Pega <b>TODO el capítulo, sin resumir</b>. Se guarda en Config &gt; LECTURA_TEXTO.</p><label>Edita aquí el Capítulo I completo</label>
+<div class="toolbar">
+<button type="button" onclick="document.execCommand('bold')">B Negrita</button>
+<button type="button" onclick="document.execCommand('italic')">I Cursiva</button>
+<button type="button" onclick="document.execCommand('underline')">U Subrayado</button>
+<button type="button" onclick="document.execCommand('fontSize',false,'4')">A+ Más grande</button>
+<button type="button" onclick="document.execCommand('fontSize',false,'2')">A− Más chico</button>
+<select onchange="document.execCommand('fontName',false,this.value)"><option value="">Tipo de letra</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Times New Roman">Times</option><option value="Verdana">Verdana</option><option value="Courier New">Courier</option></select>
+<input type="color" onchange="document.execCommand('foreColor',false,this.value)" title="Color del texto" style="width:44px;padding:4px">
+<button type="button" onclick="document.execCommand('justifyLeft')">⬅ Izquierda</button>
+<button type="button" onclick="document.execCommand('justifyCenter')">↔ Centrado</button>
+<button type="button" onclick="document.execCommand('justifyRight')">➡ Derecha</button>
+<button type="button" onclick="document.execCommand('insertUnorderedList')">• Lista</button>
+</div>
+<p class="muted" style="font-size:13px">Selecciona el texto y pulsa un botón. Para un dibujo, escribe en una línea sola: <code>[IMAGEN: enlace]</code> o <code>[CENTRADO: 🎩]</code></p>
+<div id="textoLecturaDocente" class="editor" contenteditable="true" data-placeholder="Pega aquí TODO el Capítulo I..."></div><button id="btnGuardarLectura" type="button">💾 Guardar lectura completa</button><p id="msgLectura"></p></div>
 <div id="tabEstudiantes" class="hidden"><h3>👥 Estudiantes</h3><div class="row"><input id="nuevoEstNombre" placeholder="Nombre completo"><select id="nuevoEstSeccion"></select><button id="btnAgregarEst" type="button">Agregar estudiante</button></div><div id="listaEstudiantes"></div></div>
 <div id="tabResultados" class="hidden"><h3>📊 Resultados</h3><div id="listaResultados"></div></div>
 <div id="tabEscritas" class="hidden"><h3>✍️ Escritas por revisar</h3><div id="listaEscritas"></div></div>
@@ -101,6 +116,16 @@ document.getElementById("btnALectura").addEventListener("click",function(){ clea
 var esperaInt=null;
 
 function renderLectura(texto){
+  var cont = document.getElementById("textoLectura");
+  var t = String(texto||"");
+  if(t.indexOf("<")>=0 && (t.indexOf("<p")>=0 || t.indexOf("<b")>=0 || t.indexOf("<font")>=0 || t.indexOf("<div")>=0 || t.indexOf("<span")>=0)){
+    // Es HTML del editor: reemplazar marcadores dentro del HTML
+    var h = t;
+    h = h.replace(/\[IMAGEN\s*:\s*([^\]]+)\]/gi, function(m,url){ url=url.trim(); if(url.indexOf("http")<0) return '<div style="border:2px dashed #f59e0b;background:#fffbeb;border-radius:12px;padding:18px;text-align:center">🖼️ <b>Aquí va el dibujo</b></div>'; var dm=url.match(/\/d\/([^\/\?]+)/); if(dm) url="https://drive.google.com/uc?export=view&id="+dm[1]; return '<img src="'+url+'" alt="Dibujo">'; });
+    h = h.replace(/\[CENTRADO\s*:\s*([^\]]+)\]/gi, function(m,c){ var esTexto=/[A-Za-zÀ-ÿ]/.test(c); return '<p style="text-align:center;font-size:'+(esTexto?"22px":"48px")+';font-weight:'+(esTexto?"700":"400")+'">'+c.trim()+'</p>'; });
+    cont.innerHTML = h; return;
+  }
+
   var cont = document.getElementById("textoLectura");
   var lineas = String(texto||"").split(/\n/);
   var htmlOut = "";
@@ -170,7 +195,7 @@ document.getElementById("btnActualizar").addEventListener("click", cargarDocente
 async function cargarDocente(){
   try{
     var d=await api({action:"docenteDatos",clave:claveDoc}); if(!d.ok){ alert("Sesión expirada"); return; } window._doc=d;
-    if(d.config && d.config.LECTURA_TEXTO){ var ta=document.getElementById("textoLecturaDocente"); if(ta) ta.value=d.config.LECTURA_TEXTO; }
+    if(d.config && d.config.LECTURA_TEXTO){ var ta=document.getElementById("textoLecturaDocente"); if(ta){ if(ta.innerHTML!==undefined) ta.innerHTML=d.config.LECTURA_TEXTO; else ta.value=d.config.LECTURA_TEXTO; } }
     document.getElementById("listaSecciones").innerHTML=(d.secciones||[]).map(function(s){ return '<div class="card" style="padding:12px"><b>'+s.Nombre_Seccion+'</b> ('+s.ID_Seccion+') • Visible: <b>'+s.Visible_Estudiantes+'</b><br>SU:'+(s.Cant_SU||8)+' SM:'+(s.Cant_SM||3)+' Pareados:'+(s.Cant_Pareados||2)+' Escritas:'+(s.Cant_Escritas||4)+' Likert:'+(s.Cant_Likert||3)+' • Tiempo: '+(s.Tiempo_Preg_Seg||60)+'s • Espera: '+(s.Tiempo_Espera_Seg||10)+'s<br><button class="sec" data-accion="editar" data-id="'+s.ID_Seccion+'" type="button">✏️ Editar</button> <button class="sec" data-accion="visible" data-id="'+s.ID_Seccion+'" type="button">👁 Visible / Invisible</button> <button class="danger" data-accion="eliminarSec" data-id="'+s.ID_Seccion+'" type="button">🗑 Eliminar</button></div>'; }).join("")||"Sin secciones";
     document.getElementById("nuevoEstSeccion").innerHTML=(d.secciones||[]).map(function(s){ return '<option value="'+s.ID_Seccion+'">'+s.Nombre_Seccion+'</option>'; }).join("");
     document.getElementById("listaEstudiantes").innerHTML='<table><tr><th>Nombre</th><th>Sección</th><th></th></tr>'+(d.estudiantes||[]).map(function(e){ return '<tr><td>'+e.Nombre_Completo+'</td><td>'+e.Seccion_ID+'</td><td><button class="danger" data-accion="eliminarEst" data-id="'+e.ID_Estudiante+'" type="button">Eliminar</button></td></tr>'; }).join("")+'</table>';
@@ -195,6 +220,6 @@ document.getElementById("btnGuardarSeccion").addEventListener("click", async fun
   if(!payload.Nombre_Seccion){ alert("Escribe el nombre de la sección"); return; }
   try{ var d=await api({action:"guardarSeccion",clave:claveDoc,seccion:payload}); if(d.ok){ editSeccionId=""; document.getElementById("msgSeccion").textContent="✅ Sección guardada"; cargarDocente(); } }catch(e){ alert("Error: "+e.message); }
 });
-document.getElementById("btnGuardarLectura").addEventListener("click", async function(){ var txt=document.getElementById("textoLecturaDocente").value.trim(); if(!txt){ alert("Pega primero el capítulo completo"); return; } try{ var d=await api({action:"guardarConfig",clave:claveDoc,config:{LECTURA_TEXTO:txt}}); if(d.ok) document.getElementById("msgLectura").textContent="✅ Lectura guardada."; }catch(e){ alert("Error: "+e.message); } });
+document.getElementById("btnGuardarLectura").addEventListener("click", async function(){ var el=document.getElementById("textoLecturaDocente"); var txt=(el.innerHTML!==undefined?el.innerHTML:el.value||"").trim(); if(!txt){ alert("Pega primero el capítulo completo"); return; } try{ var d=await api({action:"guardarConfig",clave:claveDoc,config:{LECTURA_TEXTO:txt}}); if(d.ok) document.getElementById("msgLectura").textContent="✅ Lectura guardada."; }catch(e){ alert("Error: "+e.message); } });
 document.getElementById("btnAgregarEst").addEventListener("click", async function(){ var nombre=document.getElementById("nuevoEstNombre").value.trim(); var sec=document.getElementById("nuevoEstSeccion").value; if(!nombre){ alert("Escribe el nombre"); return; } try{ await api({action:"guardarEstudiante",clave:claveDoc,nombre:nombre,seccionId:sec,seccionNombre:sec}); document.getElementById("nuevoEstNombre").value=""; cargarDocente(); }catch(e){ alert("Error: "+e.message); } });
 </script></body></html>
