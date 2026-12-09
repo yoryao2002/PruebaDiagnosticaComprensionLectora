@@ -69,7 +69,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div id="textoLecturaDocente" class="editor" contenteditable="true" data-placeholder="Pega aquí TODO el Capítulo I..."></div><button id="btnGuardarLectura" type="button">💾 Guardar lectura completa</button><p id="msgLectura"></p></div>
 <div id="tabEstudiantes" class="hidden"><h3>👥 Estudiantes</h3><div class="row"><input id="nuevoEstNombre" placeholder="Nombre completo"><select id="nuevoEstSeccion"></select><button id="btnAgregarEst" type="button">Agregar estudiante</button></div><div id="listaEstudiantes"></div></div>
 <div id="tabResultados" class="hidden"><h3>📊 Resultados</h3><div id="listaResultados"></div></div>
-<div id="tabEscritas" class="hidden"><h3>✍️ Escritas por revisar</h3><button id="btnRefrescarEscritas" type="button" class="sec" style="margin-bottom:10px">🔄 Refrescar sin salir — ver lo que van respondiendo en vivo</button><p class="muted" style="font-size:13px">Pulsa Refrescar cuando quieras: vuelve a cargar las respuestas sin cerrar la zona docente y sin perder en qué estás. Las escritas ya llegan al pasar el estudiante a la siguiente pregunta, no tienes que esperar a que termine.</p><div id="listaEscritas"></div></div>
+<div id="tabEscritas" class="hidden"><h3>✍️ Escritas por revisar</h3><p id="msgRefresco" style="font-size:13px;color:#16a34a;min-height:18px"></p><button id="btnRefrescarEscritas" type="button" class="sec" style="margin-bottom:10px">🔄 Refrescar sin salir — ver lo que van respondiendo en vivo</button><p class="muted" style="font-size:13px">Pulsa Refrescar cuando quieras: vuelve a cargar las respuestas sin cerrar la zona docente y sin perder en qué estás. Las escritas ya llegan al pasar el estudiante a la siguiente pregunta, no tienes que esperar a que termine.</p><div id="listaEscritas"></div></div>
 <div id="tabRespuestas" class="hidden"><h3>📝 Todas las respuestas</h3><div id="listaRespuestas" style="max-height:420px;overflow:auto"></div></div>
 </div></div></div></div>
 <script>
@@ -238,8 +238,8 @@ document.getElementById("btnJPG").addEventListener("click", async function(){
 });
 
 
-document.getElementById("btnRefrescarDoc").addEventListener("click", async function(){ var tabActual = document.querySelector("#docFull .tab.activo")?.dataset.tab || "tabEscritas"; await cargarDocente(); var b=document.querySelector('#docFull [data-tab="'+tabActual+'"]'); if(b) b.click(); });
-document.getElementById("btnRefrescarEscritas").addEventListener("click", async function(){ var btn=document.getElementById("btnRefrescarEscritas"); var t=btn.textContent; btn.textContent="⏳ Refrescando..."; await cargarDocente(); document.querySelector('#docFull [data-tab="tabEscritas"]')?.click(); btn.textContent=t; });
+// Refrescar se maneja por delegado abajo, para que no se pierda al re-renderizar
+// Refrescar escritas se maneja por delegado abajo
 
 // DOCENTE
 document.querySelectorAll(".tab").forEach(function(b){ b.addEventListener("click",function(){ document.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); }); b.classList.add("active"); ["tabSecciones","tabLectura","tabEstudiantes","tabResultados","tabEscritas","tabRespuestas"].forEach(function(id){ document.getElementById(id).classList.add("hidden"); }); document.getElementById(b.dataset.tab).classList.remove("hidden"); }); });
@@ -282,6 +282,28 @@ async function cargarDocente(){
     document.getElementById("listaRespuestas").innerHTML='<table><tr><th>Fecha</th><th>Estudiante</th><th>Preg.</th><th>Respuesta</th><th>Correcta</th><th>Puntos</th></tr>'+(d.respuestas||[]).slice(-100).reverse().map(function(r){ return '<tr><td>'+r.Fecha+'</td><td>'+r.Nombre+'</td><td>'+r.ID_Pregunta+'</td><td>'+String(r.Respuesta_Estudiante||"").substring(0,120)+'</td><td>'+r.Respuesta_Correcta+'</td><td>'+r.Correcta_1_0+'</td></tr>'; }).join("")+'</table>';
   }catch(e){ alert("Error al cargar docente: "+e.message); }
 }
+
+
+document.addEventListener("click", async function(e){
+  var btnRef = e.target.closest("#btnRefrescarDoc, #btnRefrescarEscritas");
+  if(!btnRef) return;
+  e.preventDefault(); e.stopPropagation();
+  var textoOrig = btnRef.textContent;
+  btnRef.textContent = "⏳ Refrescando..."; btnRef.disabled = true;
+  var msg = document.getElementById("msgRefresco");
+  if(msg) msg.textContent = "⏳ Buscando respuestas nuevas...";
+  try{
+    // Guardar en qué pestaña estás
+    var tabVisible = null;
+    document.querySelectorAll("#docFull [id^=tab]").forEach(function(d){ if(!d.classList.contains("hidden")) tabVisible = d.id; });
+    await cargarDocente();
+    // Volver a la misma pestaña
+    if(tabVisible){ document.querySelectorAll("#docFull [id^=tab]").forEach(function(d){ d.classList.add("hidden"); }); var t=document.getElementById(tabVisible); if(t) t.classList.remove("hidden"); }
+    var total = document.querySelectorAll("#tablaEscritas tr[data-fila-escrita]").length;
+    if(msg) msg.textContent = "✅ Refrescado a las " + new Date().toLocaleTimeString("es-HN") + " — " + total + " escrita(s) en pantalla. Si un estudiante acaba de responder, ya debe salir aquí.";
+  }catch(err){ if(msg) msg.textContent = "❌ No se pudo refrescar: " + err.message + " — Pulsa de nuevo."; }
+  btnRef.textContent = textoOrig; btnRef.disabled = false;
+});
 
 document.addEventListener("click", function(e){
   var btnVer = e.target.closest("[data-ver-estudiante]");
