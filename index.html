@@ -73,7 +73,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div id="tabRespuestas" class="hidden"><h3>📝 Todas las respuestas</h3><div id="listaRespuestas" style="max-height:420px;overflow:auto"></div></div>
 </div></div></div></div>
 <script>
-var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyL9jkBZBUjFkA1iCJxH-8fzAJn3NHa1tE46mM-Hxqhnie7ZplrCmQQIaMc7WKE4EkB/exec";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwVqISxKXYhpXx0UtVL98YuMICRcPGuOSI3s6hbRaB3uyvzTutrryIIL6PlahO0iFg/exec";
 document.getElementById("fechaHoy").textContent = new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 var secciones=[], examen=[], idx=0, intento="", inicioPrueba=null, respuestas=[], nombreEst="", seccionId="", tiempoPreg=60, tiempoEspera=10, lecturaTexto="", tamLetra=18, timerInt=null, segPreg=0, segLectura=0, cronLect=null, claveDoc="", editSeccionId="";
 function show(id){ ["pInicio","pLectura","pPreg","pResultado"].forEach(function(x){ document.getElementById(x).classList.add("hidden"); }); document.getElementById(id).classList.remove("hidden"); }
