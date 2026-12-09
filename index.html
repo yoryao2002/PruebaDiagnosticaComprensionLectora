@@ -258,23 +258,32 @@ document.addEventListener("click", async function(e){
   var nombre = btnFoto.getAttribute("data-nombre") || "Estudiante";
   var card = document.getElementById(cardId);
   if(!card) return;
-  btnFoto.textContent = "⏳ Capturando...";
+  var textoOrig = btnFoto.textContent;
+  btnFoto.textContent = "⏳ Copiando...";
   try{
     if(!window.html2canvas){ await new Promise(function(res,rej){ var s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
-    // Clonar tarjeta con fecha de captura para la foto
     var clon = card.cloneNode(true);
-    clon.querySelector("[data-foto-resultado]")?.remove();
+    var btnEnClon = clon.querySelector("[data-foto-resultado]"); if(btnEnClon) btnEnClon.remove();
     var pCap = document.createElement("div"); pCap.style.fontSize="13px"; pCap.style.color="#475569"; pCap.textContent = "Fecha de captura: " + new Date().toLocaleString("es-HN");
     clon.appendChild(pCap);
     clon.style.position="fixed"; clon.style.left="-9999px"; clon.style.top="0"; document.body.appendChild(clon);
     var canvas = await html2canvas(clon, {scale:2, backgroundColor:"#ffffff"});
     document.body.removeChild(clon);
-    var a=document.createElement("a"); a.download="Resultado_"+nombre.replace(/[^A-Za-z0-9]+/g,"_")+".jpg"; a.href=canvas.toDataURL("image/jpeg",0.92); a.click();
+    // Copiar, NO descargar
+    var blob = await new Promise(function(res){ canvas.toBlob(res, "image/png"); });
+    try{
+      await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+      btnFoto.textContent = "✅ Copiado, ya puedes pegar donde quieras";
+    }catch(errClip){
+      // Si el navegador no deja copiar imagen, copiar el texto como respaldo
+      try{ await navigator.clipboard.writeText(card.innerText + "\nFecha de captura: " + new Date().toLocaleString("es-HN")); btnFoto.textContent = "✅ Copiado como texto, pégalo donde quieras"; }
+      catch(e2){ btnFoto.textContent = "❌ Tu navegador no deja copiar, pulsa de nuevo"; }
+    }
+    setTimeout(function(){ btnFoto.textContent = textoOrig; }, 3000);
   }catch(err){
-    var c=document.createElement("canvas"); c.width=800; c.height=300; var ctx=c.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,800,300); ctx.fillStyle="#1F3864"; ctx.font="bold 28px Arial"; ctx.fillText("Resultado - "+nombre, 30, 60); ctx.fillStyle="#000"; ctx.font="18px Arial"; ctx.fillText(card.textContent.substring(0,200), 30, 110); ctx.fillText("Fecha de captura: "+new Date().toLocaleString("es-HN"), 30, 200);
-    var a2=document.createElement("a"); a2.download="Resultado_"+nombre.replace(/[^A-Za-z0-9]+/g,"_")+".jpg"; a2.href=c.toDataURL("image/jpeg",0.92); a2.click();
+    btnFoto.textContent = "❌ No se pudo copiar, pulsa de nuevo";
+    setTimeout(function(){ btnFoto.textContent = textoOrig; }, 3000);
   }
-  btnFoto.textContent = "📷 Captura JPG de este estudiante";
 });
 
 // DOCENTE
@@ -304,13 +313,13 @@ async function cargarDocente(){
       var seccionesUnicas = []; window._todosResultados.forEach(function(r){ if(seccionesUnicas.indexOf(r.Seccion)===-1) seccionesUnicas.push(r.Seccion); });
       var selSec = '<label>Ver por sección: <select id="filtroSecResultados"><option value="">Todas las secciones</option>' + seccionesUnicas.map(function(s){ return '<option value="'+s+'" '+(secFiltro===s?'selected':'')+'>'+s+'</option>'; }).join("") + '</select></label>';
       var htmlRes = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">' + selSec + '<input id="buscaResultados" placeholder="🔍 Buscar por nombre..." value="'+q.replace(/"/g,"&quot;")+'" style="flex:1;padding:10px"></div>';
-      htmlRes += '<p class="muted">Organizado por sección. 📷 al lado de cada estudiante descarga su resultado en JPG, con nombre, fecha de realización y fecha de captura, listo para pegar donde quieras.</p>';
+      htmlRes += '<p class="muted">Organizado por sección. 📷 al lado de cada estudiante copia su resultado como imagen, para pegar donde quieras, sin descargar nada, con nombre, fecha de realización y fecha de captura, listo para pegar donde quieras.</p>';
       var secActual = "";
       lista.forEach(function(r){
         if(String(r.Seccion)!==secActual){ secActual=String(r.Seccion); htmlRes += '<h4 style="margin:16px 0 6px;background:#1F3864;color:#fff;padding:8px 12px;border-radius:8px">📚 '+secActual+'</h4>'; }
         var fechaReal = String(r.Fecha||"").substring(0,19).replace("T"," ");
         var cardId = "cardRes-" + String(r.Nombre||"").replace(/[^A-Za-z0-9]+/g,"_") + "-" + String(r.Fecha||"").replace(/[^A-Za-z0-9]+/g,"");
-        htmlRes += '<div id="'+cardId+'" class="card" style="padding:12px;margin-bottom:8px"><b>'+(r.Nombre||r.ID_Estudiante)+'</b> — '+r.Seccion+'<br>Fecha de realización: '+fechaReal+'<br>Nota: <b>'+r.Nota_100+' / 100</b> • Estado: '+r.Estado+' • Correctas: '+r.Correctas+'<br><button type="button" class="sec" data-foto-resultado="'+cardId+'" data-nombre="'+String(r.Nombre||"").replace(/"/g,"&quot;")+'" style="margin-top:8px">📷 Captura JPG de este estudiante</button></div>';
+        htmlRes += '<div id="'+cardId+'" class="card" style="padding:12px;margin-bottom:8px"><b>'+(r.Nombre||r.ID_Estudiante)+'</b> — '+r.Seccion+'<br>Fecha de realización: '+fechaReal+'<br>Nota: <b>'+r.Nota_100+' / 100</b> • Estado: '+r.Estado+' • Correctas: '+r.Correctas+'<br><button type="button" class="sec" data-foto-resultado="'+cardId+'" data-nombre="'+String(r.Nombre||"").replace(/"/g,"&quot;")+'" style="margin-top:8px">📷 Copiar imagen de este estudiante</button></div>';
       });
       document.getElementById("listaResultados").innerHTML = htmlRes || "Sin resultados aún";
       var f1=document.getElementById("filtroSecResultados"); if(f1) f1.addEventListener("change", renderResultados);
