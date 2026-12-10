@@ -38,7 +38,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div id="pResultado" class="card hidden"><h2 style="text-align:center">Resultado</h2><div class="nota-grande" id="notaFinal">—</div><p style="text-align:center">Nota de 100</p><p style="text-align:center"><b id="resNombre"></b> • <span id="resActividad"></span> • <span id="resFecha"></span></p><div id="consejos"></div>
 <p id="msgVersionCode" class="muted" style="text-align:center;font-size:12px"></p><p id="msgPdfDrive" class="muted" style="text-align:center"></p><button id="btnPDF" style="width:100%" type="button">🖨 Imprimir / Guardar PDF de evidencia</button><button id="btnJPG" style="width:100%;margin-top:8px" class="sec" type="button">🖼 Descargar evidencia como imagen JPG</button><button id="btnNotaActualizada" style="width:100%;margin-top:8px" class="sec" type="button">🔄 Ver mi nota actualizada (después de que el docente califique mis escritas)</button><p id="msgNotaActualizada" class="muted" style="text-align:center"></p><p class="muted" style="text-align:center;font-size:13px">PDF: al pulsar Imprimir, elige “Guardar como PDF”. JPG: descarga la evidencia como imagen para WhatsApp.</p><button class="sec" onclick="location.reload()" style="width:100%;margin-top:8px" type="button">Volver al inicio</button></div>
 </div>
-<div id="docFull"><div class="docTop"><div style="max-width:900px;margin:0 auto;display:flex;justify-content:space-between;gap:10px"><div><h2 style="margin:0">🔒 Zona Docente — Pantalla independiente</h2><p style="margin:4px 0 0;opacity:.9">Profesor Jorge Díaz • Los estudiantes NO ven esto.</p></div><button class="sec" id="btnRefrescarDoc" type="button">🔄 Refrescar</button> <button class="danger" id="btnLimpiarExcel" type="button">🗑 Limpiar Excel</button> <button class="sec" id="btnLimpiarDuplicados" type="button">🧹 Borrar duplicados viejos</button> <button class="sec" id="btnSalirDoc" type="button">✖ Salir</button></div></div>
+<div id="docFull"><div class="docTop"><div style="max-width:900px;margin:0 auto;display:flex;justify-content:space-between;gap:10px"><div><h2 style="margin:0">🔒 Zona Docente — Pantalla independiente</h2><p style="margin:4px 0 0;opacity:.9">Profesor Jorge Díaz • Los estudiantes NO ven esto.</p></div><button class="sec" id="btnRefrescarDoc" type="button">🔄 Refrescar</button> <button class="danger" id="btnLimpiarExcel" type="button">🗑 Limpiar Excel</button> <button class="sec" id="btnLimpiarDuplicados" type="button">🧹 Borrar duplicados viejos</button> <button class="sec" id="btnRecalcularTodas" type="button" style="background:#16a34a;color:#fff">🔄 Recalcular TODAS las notas</button> <button class="sec" id="btnSalirDoc" type="button">✖ Salir</button></div></div>
 <div style="max-width:900px;margin:0 auto;padding:18px 14px 60px">
 <div id="loginDoc" class="card"><h2>Entra con tu clave</h2><p class="muted">Escribe tu clave. Solo tú la conoces, no se guarda.</p><label>Clave docente</label><input id="clave" type="password" inputmode="numeric" placeholder="Escribe tu clave" autocomplete="new-password" name="clave-no-guardar" readonly onfocus="this.removeAttribute('readonly')" onblur="if(!this.value) this.setAttribute('readonly','readonly')"> <button type="button" id="btnVerClave" style="margin-top:6px" class="sec">👁 Ver clave</button> <button type="button" id="btnBorrarClave" style="margin-top:6px" class="sec">🧹 Borrar</button><button id="btnLogin" style="margin-top:10px;width:100%" type="button">Entrar →</button><p id="loginError" style="color:#dc2626"></p></div>
 <div id="panelDoc" class="hidden"><div class="card"><div><button id="btnActualizar" type="button">🔄 Actualizar datos</button> <button class="sec" id="btnSalirDoc2" type="button">✖ Salir</button></div>
@@ -75,7 +75,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <script>
 var _enviandoRespuesta=false;
 var _colaGuardado=[];
-var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxX6LGk1gpQuMB1YHIGGgLU86a8YKmjL_L8HtOY2xY4RBFX5vzbI8R-394hz5P-SzQ/exec";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzn543FUsaHmHcxXx0vGhE_d_b66zYHZU4PYHkdRRPqAPTTRN0CLk2gMPd3SkJwJV4r/exec";
 document.getElementById("fechaHoy").textContent = new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 var secciones=[], examen=[], idx=0, intento="", inicioPrueba=null, respuestas=[], nombreEst="", seccionId="", tiempoPreg=60, tiempoEspera=10, lecturaTexto="", tamLetra=18, timerInt=null, segPreg=0, segLectura=0, cronLect=null, claveDoc="", editSeccionId="";
 function show(id){ ["pInicio","pLectura","pPreg","pResultado"].forEach(function(x){ document.getElementById(x).classList.add("hidden"); }); document.getElementById(id).classList.remove("hidden"); }
@@ -308,15 +308,7 @@ document.addEventListener("click", async function(e){
 });
 
 
-document.addEventListener("click", async function(e){
-  var btnRec = e.target.closest("[data-recalcular-nombre]");
-  if(!btnRec) return;
-  var nom = btnRec.getAttribute("data-recalcular-nombre");
-  btnRec.textContent = "Recalculando...";
-  try{ var d = await api({action:"recalcularNota", nombre:nom}); if(d.ok){ alert("OK "+nom+": Nota Final "+d.notaFinal+" / 100 (Objetiva "+d.notaObjetiva+" + Escritas "+d.puntosEscritas+" / "+d.escritasTotal+")"); await cargarDocente(); } }
-  catch(err){ alert("Error: "+err.message); }
-  btnRec.textContent = "Recalcular nota";
-});
+
 
 
 document.addEventListener("click", async function(e){
@@ -326,6 +318,16 @@ document.addEventListener("click", async function(e){
   try{ var d = await api({action:"recalcularNota", nombre:nombreEst}); if(d.ok){ document.getElementById("notaFinal").textContent = d.notaFinal; if(msg) msg.textContent = "Nota actualizada: Objetiva "+d.notaObjetiva+" + Escritas "+d.puntosEscritas+" / "+d.escritasTotal+" = "+d.notaFinal+" / 100. Escritas revisadas: "+d.escritasRevisadas+" de "+d.escritasTotalN+"."; var av=document.getElementById("avisoNotaProvisional"); if(av) av.textContent=""; } }
   catch(err){ if(msg) msg.textContent="No se pudo consultar: "+err.message; }
   btn.textContent = "Ver mi nota actualizada";
+});
+
+
+document.addEventListener("click", async function(e){
+  if(!e.target.closest("#btnRecalcularTodas")) return;
+  var btn = document.getElementById("btnRecalcularTodas");
+  btn.textContent = "Recalculando todas..."; btn.disabled = true;
+  try{ var d = await api({action:"recalcularTodas", clave:claveDoc}); if(d.ok){ alert("Listo: se recalcularon "+d.total+" estudiante(s). Cada nota ya incluye Objetiva + Escritas."); await cargarDocente(); } }
+  catch(err){ alert("Error: "+err.message); }
+  btn.textContent = "Recalcular TODAS las notas"; btn.disabled = false;
 });
 
 // DOCENTE
@@ -361,7 +363,7 @@ async function cargarDocente(){
         if(String(r.Seccion)!==secActual){ secActual=String(r.Seccion); htmlRes += '<h4 style="margin:16px 0 6px;background:#1F3864;color:#fff;padding:8px 12px;border-radius:8px">📚 '+secActual+'</h4>'; }
         var fechaReal = String(r.Fecha||"").substring(0,19).replace("T"," ");
         var cardId = "cardRes-" + String(r.Nombre||"").replace(/[^A-Za-z0-9]+/g,"_") + "-" + String(r.Fecha||"").replace(/[^A-Za-z0-9]+/g,"");
-        htmlRes += '<div id="'+cardId+'" class="card" style="padding:12px;margin-bottom:8px"><b>'+(r.Nombre||r.ID_Estudiante)+'</b> — '+r.Seccion+'<br>Fecha de realización: '+fechaReal+'<br>Nota: <b>'+r.Nota_100+' / 100</b> • Estado: '+r.Estado+' • Correctas: '+r.Correctas+'<br>Objetiva: <b>'+(r.Nota_Objetiva!=null&&r.Nota_Objetiva!==''?r.Nota_Objetiva:'—')+'</b> • Escritas: <b>'+(r.Escritas_Puntos!=null&&r.Escritas_Puntos!==''?r.Escritas_Puntos:0)+' / '+(r.Escritas_Total!=null&&r.Escritas_Total!==''?r.Escritas_Total:'—')+'</b> puntos'+(String(r.Estado)==='PENDIENTE_ESCRITAS'?' — ⏳ Falta calificar '+(r.Escritas_Pendientes||'')+' escrita(s), la nota subirá al calificarlas':'')+'<br><button type="button" class="sec" data-recalcular-nombre="'+String(r.Nombre||"").replace(/"/g,"&quot;")+'" style="margin-top:8px">Recalcular nota</button><br><button type="button" class="sec" data-foto-resultado="'+cardId+'" data-nombre="'+String(r.Nombre||"").replace(/"/g,"&quot;")+'" style="margin-top:8px">📷 Copiar imagen de este estudiante</button></div>';
+        htmlRes += '<div id="'+cardId+'" class="card" style="padding:12px;margin-bottom:8px"><b>'+(r.Nombre||r.ID_Estudiante)+'</b> — '+r.Seccion+'<br>Fecha de realización: '+fechaReal+'<br>Nota: <b>'+r.Nota_100+' / 100</b> • Estado: '+r.Estado+' • Correctas: '+r.Correctas+'<br>Objetiva: <b>'+(r.Nota_Objetiva!=null&&r.Nota_Objetiva!==''?r.Nota_Objetiva:'—')+'</b> • Escritas: <b>'+(r.Escritas_Puntos!=null&&r.Escritas_Puntos!==''?r.Escritas_Puntos:0)+' / '+(r.Escritas_Total!=null&&r.Escritas_Total!==''?r.Escritas_Total:'—')+'</b> puntos'+(String(r.Estado)==='PENDIENTE_ESCRITAS'?' — ⏳ Falta calificar '+(r.Escritas_Pendientes||'')+' escrita(s), la nota subirá al calificarlas':'')+'<br><button type="button" class="sec" data-foto-resultado="'+cardId+'" data-nombre="'+String(r.Nombre||"").replace(/"/g,"&quot;")+'" style="margin-top:8px">📷 Copiar imagen de este estudiante</button></div>';
       });
       document.getElementById("listaResultados").innerHTML = htmlRes || "Sin resultados aún";
       var f1=document.getElementById("filtroSecResultados"); if(f1) f1.addEventListener("change", renderResultados);
@@ -447,7 +449,7 @@ document.addEventListener("click", async function(e){
   if(guard) guard.textContent = "⏳ Guardando...";
   try{
     await api({action:"calificarEscrita", clave:claveDoc, idRespuesta:id, esCorrecta:puntos>0, puntos:puntos, nota:"Revisado por docente"});
-    if(guard) guard.textContent = "✓ Guardado " + new Date().toLocaleTimeString("es-HN",{hour:"2-digit",minute:"2-digit"}); try{ var _nomFila = e.target.closest("tr") ? e.target.closest("tr").querySelector("td b").textContent : ""; if(_nomFila){ var _dRec = await api({action:"recalcularNota", nombre:_nomFila}); if(_dRec.ok && guard) guard.textContent = "✓ Guardado. Nota Final de "+_nomFila+": "+_dRec.notaFinal+" / 100 (Objetiva "+_dRec.notaObjetiva+" + Escritas "+_dRec.puntosEscritas+")"; } }catch(_e){} 
+    if(guard) guard.textContent = "✓ Guardado " + new Date().toLocaleTimeString("es-HN",{hour:"2-digit",minute:"2-digit"}); try{ await api({action:"recalcularTodas", clave:claveDoc}); if(guard) guard.textContent = "✓ Guardado y nota recalculada automáticamente. Ve a Resultados y ya está sumada."; await cargarDocente(); }catch(_e){} 
     // Marcar botones 0-5 seleccionados en esa fila sin recargar
     var fila = e.target.closest("tr");
     if(fila){ fila.querySelectorAll("[data-puntaje5]").forEach(function(b){ var sel = Math.round((puntos/valor)*5)===parseInt(b.dataset.puntaje5); b.style.background = sel ? "#1F3864" : "#fff"; b.style.color = sel ? "#fff" : "#000"; b.style.borderColor = sel ? "#1F3864" : "#cbd5e1"; }); }
@@ -461,7 +463,7 @@ document.addEventListener("click", async function(e){
     else if(acc==="visible"){ await api({action:"toggleVisible",clave:claveDoc,id:id}); cargarDocente(); }
     else if(acc==="eliminarSec"){ if(confirm("¿Eliminar esta sección?")){ await api({action:"eliminarSeccion",clave:claveDoc,id:id}); cargarDocente(); } }
     else if(acc==="eliminarEst"){ if(confirm("¿Eliminar estudiante?")){ await api({action:"eliminarEstudiante",clave:claveDoc,id:id}); cargarDocente(); } }
-    else if(acc==="calificar"){ await api({action:"calificarEscrita",clave:claveDoc,idRespuesta:id,esCorrecta:btn.dataset.valor==="1",puntos:btn.dataset.valor==="1"?1:0,nota:"Revisado por docente"}); /* guardado rapido */ }
+    else if(acc==="calificar"){ await api({action:"calificarEscrita",clave:claveDoc,idRespuesta:id,esCorrecta:btn.dataset.valor==="1",puntos:btn.dataset.valor==="1"?1:0,nota:"Revisado por docente"}); await api({action:"recalcularTodas", clave:claveDoc}); await cargarDocente(); }
   }catch(err){ alert("Error: "+err.message); }
 });
 document.getElementById("btnGuardarSeccion").addEventListener("click", async function(){
