@@ -73,14 +73,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div id="tabRespuestas" class="hidden"><h3>📝 Todas las respuestas</h3><div id="listaRespuestas" style="max-height:420px;overflow:auto"></div></div>
 </div></div></div></div>
 <script>
+var _enviandoRespuesta=false;
+var _colaGuardado=[];
 var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwScKyFzsXI8kk1uWAV4M65a-Dob7Z_MXt_d1XJXSAxiZL97XyJBQ2bu8kS9KlkVlDy/exec";
 document.getElementById("fechaHoy").textContent = new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 var secciones=[], examen=[], idx=0, intento="", inicioPrueba=null, respuestas=[], nombreEst="", seccionId="", tiempoPreg=60, tiempoEspera=10, lecturaTexto="", tamLetra=18, timerInt=null, segPreg=0, segLectura=0, cronLect=null, claveDoc="", editSeccionId="";
 function show(id){ ["pInicio","pLectura","pPreg","pResultado"].forEach(function(x){ document.getElementById(x).classList.add("hidden"); }); document.getElementById(id).classList.remove("hidden"); }
 async function api(payload){
   var url = SCRIPT_URL + "?action=" + encodeURIComponent(payload.action) + "&data=" + encodeURIComponent(JSON.stringify(payload));
-  var r = await fetch(url, {method:"GET", redirect:"follow"});
-  var txt = await r.text();
+  var ctrl = new AbortController(); var to = setTimeout(function(){ ctrl.abort(); }, 20000);
+  try{ var r = await fetch(url, {method:"GET", redirect:"follow", signal: ctrl.signal}); var txt = await r.text(); }
+  finally{ clearTimeout(to); }
   try{ return JSON.parse(txt); }catch(e){ throw new Error("WebApp no devolvió JSON. ¿Hiciste Nueva versión en Apps Script? Respuesta: "+txt.substring(0,200)); }
 }
 async function cargarPublico(){
@@ -187,19 +190,30 @@ function mostrarPregunta(){
 }
 document.getElementById("btnContinuar").addEventListener("click",function(){ siguiente(false); });
 async function siguiente(auto){
+  if(_enviandoRespuesta) return; // Un solo clic, no doble envío
   var q=examen[idx]; var resp="", esCorrecta=false, puntos=0;
   if(q.Tipo==="ESCRITA"){ resp=document.getElementById("respEscrita").value.trim(); if(!resp && !auto){ alert("Escribe tu respuesta."); return; } }
   else if(q.Tipo==="LIKERT"){ var sel=document.querySelector('input[name="likert"]:checked'); if(!sel && !auto){ alert("Marca tu grado de acuerdo."); return; } resp=sel?sel.value:""; }
   else { var sels=[].slice.call(document.querySelectorAll('input[name="opt"]:checked')).map(function(x){ return x.value; }); if(!sels.length && !auto){ alert("Marca una opción."); return; } resp=sels.sort().join(","); var corr=String(q.Respuesta_Correcta).split(",").map(function(s){ return s.trim(); }).sort().join(","); esCorrecta=(resp===corr); puntos=esCorrecta?1:0; }
-  var registro={preguntaId:q.ID,tipo:q.Tipo,respuesta:resp,esCorrecta:esCorrecta,puntos:puntos,tiempoSeg:segPreg,enunciado:q.Enunciado,correcta:q.Respuesta_Correcta}; respuestas.push(registro);
-  if(_enviandoRespuesta) return; _enviandoRespuesta=true; try{ await api({action:"guardarRespuesta",nombre:nombreEst,seccionId:seccionId,preguntaId:q.ID,tipo:q.Tipo,respuesta:resp,correcta:q.Respuesta_Correcta,esCorrecta:esCorrecta,puntos:puntos,tiempoSeg:segPreg,intento:intento,enunciado:q.Enunciado}); }catch(e){ console.error(e); }
+  var registro={preguntaId:q.ID,tipo:q.Tipo,respuesta:resp,esCorrecta:esCorrecta,puntos:puntos,tiempoSeg:segPreg,enunciado:q.Enunciado,correcta:q.Respuesta_Correcta};
+  // Guardar UNA sola vez en la lista local (antes se metía cada clic y eso duplicaba)
+  if(!respuestas.some(function(r){ return String(r.preguntaId)===String(q.ID); })) respuestas.push(registro);
+  var payloadGuardar={action:"guardarRespuesta",nombre:nombreEst,seccionId:seccionId,preguntaId:q.ID,tipo:q.Tipo,respuesta:resp,correcta:q.Respuesta_Correcta,esCorrecta:esCorrecta,puntos:puntos,tiempoSeg:segPreg,intento:intento,enunciado:q.Enunciado};
+  _enviandoRespuesta=true;
+  var btnC=document.getElementById("btnContinuar"); if(btnC) btnC.textContent="⏳ Guardando...";
+  // AVANZAR PRIMERO: el estudiante nunca se queda trabado aunque el servidor tarde o falle
   idx++; mostrarPregunta();
+  // Guardar en segundo plano. Si falla, queda en cola y se reintenta al finalizar (finalizar envía TODAS las respuestas).
+  try{ await api(payloadGuardar); }
+  catch(e){ console.error("Guardado en cola, se reintentará al final:", e); _colaGuardado.push(payloadGuardar); }
+  finally{ _enviandoRespuesta=false; if(btnC) btnC.textContent="Continuar →"; }
 }
 async function finalizar(){
   clearInterval(timerInt); clearInterval(esperaInt);
   var likertVals=respuestas.filter(function(r){ return r.tipo==="LIKERT"; }).map(function(r){ return parseFloat(r.respuesta); }).filter(function(n){ return !isNaN(n); });
   var promLikert=likertVals.length ? (likertVals.reduce(function(a,b){ return a+b; },0)/likertVals.length).toFixed(2) : "";
   var tiempoTotalMin=Math.round((new Date()-inicioPrueba)/60000);
+  for(var _ci=0; _ci<_colaGuardado.length; _ci++){ try{ await api(_colaGuardado[_ci]); }catch(e){} } _colaGuardado=[];
   var d={nota:0}; try{ d=await api({action:"finalizar",intento:intento,nombre:nombreEst,respuestas:respuestas,promedioLikert:promLikert,tiempoTotalMin:tiempoTotalMin}); }catch(e){ console.error(e); }
   var nota=d.nota||0; window._pdfDrive = d.pdfEscritas||null; var _escTotal = d.escritasTotal||0; show("pResultado"); document.getElementById("notaFinal").textContent=nota; var _avisoNota=document.getElementById("avisoNotaProvisional"); if(!_avisoNota){ _avisoNota=document.createElement("p"); _avisoNota.id="avisoNotaProvisional"; _avisoNota.style.fontWeight="bold"; document.getElementById("notaFinal").parentNode.appendChild(_avisoNota); } _avisoNota.textContent = _escTotal>0 ? "Nota provisional (solo objetivas): "+nota+" / 100. Faltan "+_escTotal+" puntos de escritas que el docente calificará y se sumarán." : ""; document.getElementById("resNombre").textContent=nombreEst; document.getElementById("resActividad").textContent="Prueba Diagnóstica Comprensión Lectora y Expresión Escrita"; document.getElementById("resFecha").textContent=new Date().toLocaleDateString("es-HN");
   var porNivel={}; respuestas.forEach(function(r){ var qq=examen.find(function(x){ return String(x.ID)===String(r.preguntaId); }); var niv=qq?qq.Nivel:""; if(!porNivel[niv]) porNivel[niv]={t:0,c:0}; if(r.tipo!=="LIKERT"){ porNivel[niv].t++; if(r.esCorrecta) porNivel[niv].c++; } });
