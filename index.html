@@ -38,7 +38,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div id="pResultado" class="card hidden"><h2 style="text-align:center">Resultado</h2><div class="nota-grande" id="notaFinal">—</div><p style="text-align:center">Nota de 100</p><p style="text-align:center"><b id="resNombre"></b> • <span id="resActividad"></span> • <span id="resFecha"></span></p><div id="consejos"></div>
 <p id="msgVersionCode" class="muted" style="text-align:center;font-size:12px"></p><p id="msgPdfDrive" class="muted" style="text-align:center"></p><button id="btnPDF" style="width:100%" type="button">🖨 Imprimir / Guardar PDF de evidencia</button><button id="btnJPG" style="width:100%;margin-top:8px" class="sec" type="button">🖼 Descargar evidencia como imagen JPG</button><p class="muted" style="text-align:center;font-size:13px">PDF: al pulsar Imprimir, elige “Guardar como PDF”. JPG: descarga la evidencia como imagen para WhatsApp.</p><button class="sec" onclick="location.reload()" style="width:100%;margin-top:8px" type="button">Volver al inicio</button></div>
 </div>
-<div id="docFull"><div class="docTop"><div style="max-width:900px;margin:0 auto;display:flex;justify-content:space-between;gap:10px"><div><h2 style="margin:0">🔒 Zona Docente — Pantalla independiente</h2><p style="margin:4px 0 0;opacity:.9">Profesor Jorge Díaz • Los estudiantes NO ven esto.</p></div><button class="sec" id="btnRefrescarDoc" type="button">🔄 Refrescar</button> <button class="danger" id="btnLimpiarExcel" type="button">🗑 Limpiar Excel</button> <button class="sec" id="btnSalirDoc" type="button">✖ Salir</button></div></div>
+<div id="docFull"><div class="docTop"><div style="max-width:900px;margin:0 auto;display:flex;justify-content:space-between;gap:10px"><div><h2 style="margin:0">🔒 Zona Docente — Pantalla independiente</h2><p style="margin:4px 0 0;opacity:.9">Profesor Jorge Díaz • Los estudiantes NO ven esto.</p></div><button class="sec" id="btnRefrescarDoc" type="button">🔄 Refrescar</button> <button class="danger" id="btnLimpiarExcel" type="button">🗑 Limpiar Excel</button> <button class="sec" id="btnLimpiarDuplicados" type="button">🧹 Borrar duplicados viejos</button> <button class="sec" id="btnSalirDoc" type="button">✖ Salir</button></div></div>
 <div style="max-width:900px;margin:0 auto;padding:18px 14px 60px">
 <div id="loginDoc" class="card"><h2>Entra con tu clave</h2><p class="muted">Escribe tu clave. Solo tú la conoces, no se guarda.</p><label>Clave docente</label><input id="clave" type="password" inputmode="numeric" placeholder="Escribe tu clave" autocomplete="new-password" name="clave-no-guardar" readonly onfocus="this.removeAttribute('readonly')" onblur="if(!this.value) this.setAttribute('readonly','readonly')"> <button type="button" id="btnVerClave" style="margin-top:6px" class="sec">👁 Ver clave</button> <button type="button" id="btnBorrarClave" style="margin-top:6px" class="sec">🧹 Borrar</button><button id="btnLogin" style="margin-top:10px;width:100%" type="button">Entrar →</button><p id="loginError" style="color:#dc2626"></p></div>
 <div id="panelDoc" class="hidden"><div class="card"><div><button id="btnActualizar" type="button">🔄 Actualizar datos</button> <button class="sec" id="btnSalirDoc2" type="button">✖ Salir</button></div>
@@ -73,7 +73,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 <div id="tabRespuestas" class="hidden"><h3>📝 Todas las respuestas</h3><div id="listaRespuestas" style="max-height:420px;overflow:auto"></div></div>
 </div></div></div></div>
 <script>
-var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzyTQPOJqbl7FTMLYgVgu3Hz60BeWIEUmdrR6Zl_yxY7Aa7kdcEVNo6ZP23EMdSFYY/exec";
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwScKyFzsXI8kk1uWAV4M65a-Dob7Z_MXt_d1XJXSAxiZL97XyJBQ2bu8kS9KlkVlDy/exec";
 document.getElementById("fechaHoy").textContent = new Date().toLocaleDateString("es-HN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 var secciones=[], examen=[], idx=0, intento="", inicioPrueba=null, respuestas=[], nombreEst="", seccionId="", tiempoPreg=60, tiempoEspera=10, lecturaTexto="", tamLetra=18, timerInt=null, segPreg=0, segLectura=0, cronLect=null, claveDoc="", editSeccionId="";
 function show(id){ ["pInicio","pLectura","pPreg","pResultado"].forEach(function(x){ document.getElementById(x).classList.add("hidden"); }); document.getElementById(id).classList.remove("hidden"); }
@@ -192,7 +192,7 @@ async function siguiente(auto){
   else if(q.Tipo==="LIKERT"){ var sel=document.querySelector('input[name="likert"]:checked'); if(!sel && !auto){ alert("Marca tu grado de acuerdo."); return; } resp=sel?sel.value:""; }
   else { var sels=[].slice.call(document.querySelectorAll('input[name="opt"]:checked')).map(function(x){ return x.value; }); if(!sels.length && !auto){ alert("Marca una opción."); return; } resp=sels.sort().join(","); var corr=String(q.Respuesta_Correcta).split(",").map(function(s){ return s.trim(); }).sort().join(","); esCorrecta=(resp===corr); puntos=esCorrecta?1:0; }
   var registro={preguntaId:q.ID,tipo:q.Tipo,respuesta:resp,esCorrecta:esCorrecta,puntos:puntos,tiempoSeg:segPreg,enunciado:q.Enunciado,correcta:q.Respuesta_Correcta}; respuestas.push(registro);
-  try{ await api({action:"guardarRespuesta",nombre:nombreEst,seccionId:seccionId,preguntaId:q.ID,tipo:q.Tipo,respuesta:resp,correcta:q.Respuesta_Correcta,esCorrecta:esCorrecta,puntos:puntos,tiempoSeg:segPreg,intento:intento,enunciado:q.Enunciado}); }catch(e){ console.error(e); }
+  if(_enviandoRespuesta) return; _enviandoRespuesta=true; try{ await api({action:"guardarRespuesta",nombre:nombreEst,seccionId:seccionId,preguntaId:q.ID,tipo:q.Tipo,respuesta:resp,correcta:q.Respuesta_Correcta,esCorrecta:esCorrecta,puntos:puntos,tiempoSeg:segPreg,intento:intento,enunciado:q.Enunciado}); }catch(e){ console.error(e); }
   idx++; mostrarPregunta();
 }
 async function finalizar(){
@@ -201,7 +201,7 @@ async function finalizar(){
   var promLikert=likertVals.length ? (likertVals.reduce(function(a,b){ return a+b; },0)/likertVals.length).toFixed(2) : "";
   var tiempoTotalMin=Math.round((new Date()-inicioPrueba)/60000);
   var d={nota:0}; try{ d=await api({action:"finalizar",intento:intento,nombre:nombreEst,respuestas:respuestas,promedioLikert:promLikert,tiempoTotalMin:tiempoTotalMin}); }catch(e){ console.error(e); }
-  var nota=d.nota||0; window._pdfDrive = d.pdfEscritas||null; show("pResultado"); document.getElementById("notaFinal").textContent=nota; document.getElementById("resNombre").textContent=nombreEst; document.getElementById("resActividad").textContent="Prueba Diagnóstica Comprensión Lectora y Expresión Escrita"; document.getElementById("resFecha").textContent=new Date().toLocaleDateString("es-HN");
+  var nota=d.nota||0; window._pdfDrive = d.pdfEscritas||null; var _escTotal = d.escritasTotal||0; show("pResultado"); document.getElementById("notaFinal").textContent=nota; var _avisoNota=document.getElementById("avisoNotaProvisional"); if(!_avisoNota){ _avisoNota=document.createElement("p"); _avisoNota.id="avisoNotaProvisional"; _avisoNota.style.fontWeight="bold"; document.getElementById("notaFinal").parentNode.appendChild(_avisoNota); } _avisoNota.textContent = _escTotal>0 ? "Nota provisional (solo objetivas): "+nota+" / 100. Faltan "+_escTotal+" puntos de escritas que el docente calificará y se sumarán." : ""; document.getElementById("resNombre").textContent=nombreEst; document.getElementById("resActividad").textContent="Prueba Diagnóstica Comprensión Lectora y Expresión Escrita"; document.getElementById("resFecha").textContent=new Date().toLocaleDateString("es-HN");
   var porNivel={}; respuestas.forEach(function(r){ var qq=examen.find(function(x){ return String(x.ID)===String(r.preguntaId); }); var niv=qq?qq.Nivel:""; if(!porNivel[niv]) porNivel[niv]={t:0,c:0}; if(r.tipo!=="LIKERT"){ porNivel[niv].t++; if(r.esCorrecta) porNivel[niv].c++; } });
   var consejos="<h3>¿Cómo andas en comprensión?</h3><ul>"; for(var n in porNivel){ var p=porNivel[n]; var pct=p.t?Math.round(p.c/p.t*100):0; consejos+="<li><b>"+(n||"General")+":</b> "+p.c+" de "+p.t+" ("+pct+"%) — "+(pct>=70?"✅ Fortaleza.":pct>=40?"⚠️ En proceso: relee buscando evidencia.":"🔴 A reforzar: vuelve a la lectura y subraya ideas clave.")+"</li>"; } consejos+="</ul><p><b>Consejo:</b> "+(nota>=65?"¡Muy bien! Reto: explicar con evidencia.":"No te desanimes. Lee de nuevo el capítulo y explica con tus palabras.")+" Tus escritas las revisa el docente.</p>"; document.getElementById("consejos").innerHTML=consejos; try{ api({action:"version"}).then(function(v){ var el=document.getElementById("msgVersionCode"); if(el) el.textContent="Versión del Code que está corriendo: "+(v.version||v.ok); }); }catch(e){} window._pdf={nota:nota,nombre:nombreEst,fecha:new Date().toLocaleDateString("es-HN"),consejos:consejos,respuestas:respuestas}; var msgDrive=document.getElementById("msgPdfDrive"); if(window._pdfDrive && window._pdfDrive.ok){ msgDrive.textContent="✅ Tu PDF de respuestas escritas ya quedó guardado en Drive con tu nombre: "+window._pdfDrive.nombrePdf; } else { msgDrive.textContent="⏳ Creando tu PDF de escritas en Drive..."; api({action:"crearPdfEscritas",nombre:nombreEst,respuestas:respuestas,nota:nota}).then(function(pr){ if(pr.ok) msgDrive.textContent="✅ Tu PDF de escritas ya quedó guardado en Drive con tu nombre: "+pr.nombrePdf; else msgDrive.textContent="⚠️ No se pudo crear el PDF en Drive: "+(pr.msg||""); }).catch(function(){ msgDrive.textContent=""; }); }
 }
@@ -286,6 +286,13 @@ document.addEventListener("click", async function(e){
   }
 });
 
+
+document.addEventListener("click", async function(e){
+  if(!e.target.closest("#btnLimpiarDuplicados")) return;
+  if(!confirm("¿Borrar los duplicados viejos?\n\nDeja UNA fila por alumno + pregunta + intento (la última). Si la anterior ya estaba calificada, pasa esa calificación a la que queda.\n\nNo borra alumnos ni notas.")) return;
+  try{ var d=await api({action:"limpiarDuplicados", clave:claveDoc}); alert("✅ Se borraron "+(d.borrados||0)+" fila(s) duplicada(s)."); await cargarDocente(); }catch(err){ alert("Error: "+err.message); }
+});
+
 // DOCENTE
 document.querySelectorAll(".tab").forEach(function(b){ b.addEventListener("click",function(){ document.querySelectorAll(".tab").forEach(function(x){ x.classList.remove("active"); }); b.classList.add("active"); ["tabSecciones","tabLectura","tabEstudiantes","tabResultados","tabEscritas","tabRespuestas"].forEach(function(id){ document.getElementById(id).classList.add("hidden"); }); document.getElementById(b.dataset.tab).classList.remove("hidden"); }); });
 document.getElementById("btnVerClave").addEventListener("click",function(){ var c=document.getElementById("clave"); c.type = c.type==="password" ? "text" : "password"; });
@@ -313,20 +320,23 @@ async function cargarDocente(){
       var seccionesUnicas = []; window._todosResultados.forEach(function(r){ if(seccionesUnicas.indexOf(r.Seccion)===-1) seccionesUnicas.push(r.Seccion); });
       var selSec = '<label>Ver por sección: <select id="filtroSecResultados"><option value="">Todas las secciones</option>' + seccionesUnicas.map(function(s){ return '<option value="'+s+'" '+(secFiltro===s?'selected':'')+'>'+s+'</option>'; }).join("") + '</select></label>';
       var htmlRes = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">' + selSec + '<input id="buscaResultados" placeholder="🔍 Buscar por nombre..." value="'+q.replace(/"/g,"&quot;")+'" style="flex:1;padding:10px"></div>';
-      htmlRes += '<p class="muted">Organizado por sección. 📷 al lado de cada estudiante copia su resultado como imagen, para pegar donde quieras, sin descargar nada, con nombre, fecha de realización y fecha de captura, listo para pegar donde quieras.</p>';
+      htmlRes += '<p class="muted">Organizado por sección. La nota ya incluye: Objetiva + Escritas. 📷 al lado de cada estudiante copia su resultado como imagen, para pegar donde quieras, sin descargar nada, con nombre, fecha de realización y fecha de captura, listo para pegar donde quieras.</p>';
       var secActual = "";
       lista.forEach(function(r){
         if(String(r.Seccion)!==secActual){ secActual=String(r.Seccion); htmlRes += '<h4 style="margin:16px 0 6px;background:#1F3864;color:#fff;padding:8px 12px;border-radius:8px">📚 '+secActual+'</h4>'; }
         var fechaReal = String(r.Fecha||"").substring(0,19).replace("T"," ");
         var cardId = "cardRes-" + String(r.Nombre||"").replace(/[^A-Za-z0-9]+/g,"_") + "-" + String(r.Fecha||"").replace(/[^A-Za-z0-9]+/g,"");
-        htmlRes += '<div id="'+cardId+'" class="card" style="padding:12px;margin-bottom:8px"><b>'+(r.Nombre||r.ID_Estudiante)+'</b> — '+r.Seccion+'<br>Fecha de realización: '+fechaReal+'<br>Nota: <b>'+r.Nota_100+' / 100</b> • Estado: '+r.Estado+' • Correctas: '+r.Correctas+'<br><button type="button" class="sec" data-foto-resultado="'+cardId+'" data-nombre="'+String(r.Nombre||"").replace(/"/g,"&quot;")+'" style="margin-top:8px">📷 Copiar imagen de este estudiante</button></div>';
+        htmlRes += '<div id="'+cardId+'" class="card" style="padding:12px;margin-bottom:8px"><b>'+(r.Nombre||r.ID_Estudiante)+'</b> — '+r.Seccion+'<br>Fecha de realización: '+fechaReal+'<br>Nota: <b>'+r.Nota_100+' / 100</b> • Estado: '+r.Estado+' • Correctas: '+r.Correctas+'<br>Objetiva: <b>'+(r.Nota_Objetiva!=null&&r.Nota_Objetiva!==''?r.Nota_Objetiva:'—')+'</b> • Escritas: <b>'+(r.Escritas_Puntos!=null&&r.Escritas_Puntos!==''?r.Escritas_Puntos:0)+' / '+(r.Escritas_Total!=null&&r.Escritas_Total!==''?r.Escritas_Total:'—')+'</b> puntos'+(String(r.Estado)==='PENDIENTE_ESCRITAS'?' — ⏳ Falta calificar '+(r.Escritas_Pendientes||'')+' escrita(s), la nota subirá al calificarlas':'')+'<br><button type="button" class="sec" data-foto-resultado="'+cardId+'" data-nombre="'+String(r.Nombre||"").replace(/"/g,"&quot;")+'" style="margin-top:8px">📷 Copiar imagen de este estudiante</button></div>';
       });
       document.getElementById("listaResultados").innerHTML = htmlRes || "Sin resultados aún";
       var f1=document.getElementById("filtroSecResultados"); if(f1) f1.addEventListener("change", renderResultados);
       var f2=document.getElementById("buscaResultados"); if(f2){ f2.addEventListener("input", renderResultados); f2.focus(); var v=f2.value; f2.setSelectionRange(v.length,v.length); }
     }
     renderResultados();
-    var escritas=(d.respuestas||[]).filter(function(r){ return String(r.Tipo)==="ESCRITA"; });
+    var escritasRaw=(d.respuestas||[]).filter(function(r){ return String(r.Tipo)==="ESCRITA"; });
+    // DEDUPE de seguridad: si en el Excel ya hay duplicados viejos, mostrar solo UNA por alumno+pregunta+intento (la última)
+    var _mapEsc={}; escritasRaw.forEach(function(r){ var k=String(r.Nombre||"")+"|"+String(r.ID_Pregunta||"")+"|"+String(r.Intento||""); if(!_mapEsc[k] || String(r.Fecha||"")>=String(_mapEsc[k].Fecha||"")) _mapEsc[k]=r; });
+    var escritas=Object.keys(_mapEsc).map(function(k){ return _mapEsc[k]; });
     // Agrupar por estudiante para ver todas sus respuestas al hacer clic
     var porEst={}; escritas.forEach(function(r){ var n=r.Nombre||r.ID_Estudiante||"Sin nombre"; if(!porEst[n]) porEst[n]=[]; porEst[n].push(r); });
     window._escritasPorEst = porEst;
